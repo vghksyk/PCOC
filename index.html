@@ -43,12 +43,12 @@ main{max-width:820px;margin:auto;padding:14px 14px 110px}.card{background:var(--
 .upload-consent{display:flex;gap:9px;align-items:flex-start;line-height:1.5;font-size:14px}
 .upload-consent input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--accent)}
 .upload-state{font-size:13px;line-height:1.55;margin-top:12px;padding:11px;border-radius:10px;background:white;white-space:pre-line}
-</style>  <script type="module" crossorigin src="/PCOC/assets/main-JKTzuVWn.js"></script>
-  <link rel="modulepreload" crossorigin href="/PCOC/assets/Configuration-CYwfBFeG.js">
+</style>  <script type="module" crossorigin src="/PCOC/assets/main-B9SqNPeb.js"></script>
+  <link rel="modulepreload" crossorigin href="/PCOC/assets/Configuration-CigzPRq6.js">
 </head>
 <body><section id="authGate" class="auth-gate" role="region" aria-label="奇美 Microsoft 365 登入">
   <div class="auth-card">
-    <div class="auth-logo">PCOC <span>1.9.3</span></div>
+    <div class="auth-logo">PCOC <span>1.9.4</span></div>
     <h1>重症 PCOC 電子評估</h1>
     <p>請先使用獲院方授權的奇美 Microsoft 365 帳號登入，再進行 TEST 評估。</p>
     <p class="auth-alert"><b>目前僅供 TEST 串接驗證。</b>尚未核准正式臨床使用，勿輸入真實病歷號、姓名、聯絡方式或任何病人個資。</p>
@@ -72,7 +72,7 @@ main{max-width:820px;margin:auto;padding:14px 14px 110px}.card{background:var(--
 <div class="card summary" id="summary"><span class="badge" id="statusBadge">完成</span><div class="phase" id="phase">Phase —</div><div class="hint"><b>本量表不計算總分。</b> Phase 依各項分數換算後，取最高單項判定。</div><div class="hint" id="maxHint"></div><div class="rows" id="sumRows"></div>
 <div class="plan-box">
 <div class="section" style="font-size:16px">護理問題／措施建議</div>
-<div class="hint">依本次 <b>Phase ＋異常項目／觸發項目</b> 帶入建議。護理問題會依評估結果預選，可自行取消；護理措施僅提供提示，<b>不會預設為已執行</b>，請在實際採用／完成後勾選，再產生護理紀錄。</div>
+<div class="hint">依本次 <b>Phase ＋異常項目／觸發項目</b> 帶入建議；選「死亡班」時另加入善終照護與家屬哀傷支持建議。護理問題會依評估結果預選，可自行取消；護理措施僅提供提示，<b>不會預設為已執行</b>，請在實際採用／完成後勾選，再產生護理紀錄。</div>
 <div id="phaseCareHint" class="plan-phase"></div>
 <div class="plan-group"><div class="plan-title">建議護理問題</div><div id="problemSuggestions"></div></div>
 <div class="plan-group"><div class="plan-title">建議護理措施｜採用／完成後再勾選</div><div id="measureSuggestions"></div></div>
@@ -85,7 +85,7 @@ main{max-width:820px;margin:auto;padding:14px 14px 110px}.card{background:var(--
 <div class="tiny">可先在上方文字框自行修正內容，再按「一鍵複製護理紀錄」。若切換「只顯示異常項目」，系統會重新產生草稿。</div></div>
 <div id="spUploadPanel" class="upload-panel no-print" aria-label="SharePoint 儲存">
    <div class="section" style="font-size:16px">儲存至 SharePoint（TEST）</div>
-   <div class="hint">請確認所有評估分數、Phase、護理問題與已勾選措施。<b>按下方按鈕才會真正新增一筆獨立評估</b>；同一病歷號可由不同評估者重複新增，不會覆蓋歷史。</div><div id="assessmentIdPreview" class="tiny" aria-live="polite">本次 assessment_id：完成評估預覽後產生</div>
+   <div class="hint">請確認所有評估分數、Phase、護理問題與已勾選措施。<b>按下方按鈕才會真正新增一筆獨立評估</b>；同一人工編號可由不同評估者重複新增，不會覆蓋歷史。</div><div id="assessmentIdPreview" class="tiny" aria-live="polite">本次 assessment_id：完成評估預覽後產生</div>
    <label class="upload-consent"><input type="checkbox" id="reviewConfirmed">我已核對本次評估內容，且資料均為 TEST 虛構資料。</label>
    <button class="btn primary" type="button" id="spUploadBtn" style="width:100%;margin-top:9px" disabled>確認並上傳 SharePoint</button>
    <div id="spUploadState" class="upload-state" role="status" aria-live="polite">尚未上傳：先完成評估並確認措施。</div>
@@ -209,6 +209,36 @@ const NURSING_GUIDE={
  }
 };
 
+
+// 死亡班專用：僅為護理計畫/家屬支持建議，不代表醫師已宣告死亡；亦不改變 PCOC Phase。
+// 護理問題可預選由護理師取消；措施一律不預選，避免將建議誤記成已執行。
+const DEATH_SHIFT_GUIDE={
+  problems:[
+    '善終照護需求',
+    '家屬哀傷調適支持需求'
+  ],
+  measures:[
+    '依既定照護目標與病人意願提供舒適照護，維護隱私與尊嚴（適用於死亡前）',
+    '依醫師確認死亡及院內流程提供遺體照護，尊重病人與家屬之文化或信仰需求（適用於死亡後）',
+    '評估家屬對病況／死亡資訊的理解、情緒反應、支持系統及哀傷需求',
+    '傾聽家屬感受並提供陪伴與道別空間，尊重家屬意願，不強迫進行任何儀式',
+    '視家屬需要說明後續照護與行政流程，必要時連結安寧、社工、心理或靈性支持資源',
+    '若家屬出現自傷意念、明顯失控或安全疑慮，依院內流程立即通報並協助安全處置'
+  ]
+};
+function appendDeathShiftGuidance(problemMap,measureMap,assessmentType){
+  if(assessmentType!=='死亡班') return;
+  const source='死亡班｜善終與家屬支持';
+  for(const text of DEATH_SHIFT_GUIDE.problems){
+    if(!problemMap.has(text))problemMap.set(text,{text,sources:[],priority:true});
+    const o=problemMap.get(text); if(!o.sources.includes(source))o.sources.push(source);o.priority=true;
+  }
+  for(const text of DEATH_SHIFT_GUIDE.measures){
+    if(!measureMap.has(text))measureMap.set(text,{text,sources:[],priority:true});
+    const o=measureMap.get(text); if(!o.sources.includes(source))o.sources.push(source);o.priority=true;
+  }
+}
+
 function htmlEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function buildSuggestions(){
  const a=activeItems();
@@ -223,6 +253,7 @@ function buildSuggestions(){
    (guide.problems||[]).forEach(t=>{if(!problemMap.has(t))problemMap.set(t,{text:t,sources:[],priority:false});const o=problemMap.get(t);o.sources.push(it.name.replace('家屬｜',''));if(triggers.includes(it.id))o.priority=true});
    (guide.measures||[]).forEach(t=>{if(!measureMap.has(t))measureMap.set(t,{text:t,sources:[],priority:false});const o=measureMap.get(t);o.sources.push(it.name.replace('家屬｜',''));if(triggers.includes(it.id))o.priority=true});
  });
+ appendDeathShiftGuidance(problemMap,measureMap,status);
  // Phase 層級提示本身也列為一項措施，但不預選。
  const phaseText=PHASE_CARE[phase]||'';
  if(phaseText) measureMap.set(phaseText,{text:phaseText,sources:['Phase '+phase],priority:phase>=2});
@@ -233,7 +264,7 @@ function selectedPlan(type){
 }
 function renderNursingSuggestions(){
  const s=buildSuggestions();
- document.getElementById('phaseCareHint').innerHTML=`<b>${htmlEscape(PHASE_CARE[s.phase]||'')}</b>`;
+ document.getElementById('phaseCareHint').innerHTML=`<b>${htmlEscape(PHASE_CARE[s.phase]||'')}</b>` + (status==='死亡班' ? '<div style="margin-top:8px"><b>死亡班加強提示：</b>額外列出善終護理問題與家屬哀傷支持措施。<b>死亡班不是 Phase 3</b>；死亡前／死亡後措施須視實際情況選擇，均不自動視為已執行。</div>' : '');
  const pb=document.getElementById('problemSuggestions'), mb=document.getElementById('measureSuggestions');
  pb.innerHTML=s.problems.length?s.problems.map((o,i)=>`<label class="plan-check ${o.priority?'priority':''}"><input type="checkbox" data-plan-type="problem" data-plan="${htmlEscape(o.text)}" checked><span><b>${htmlEscape(o.text)}</b>${o.priority?'<span class="badge" style="margin-left:6px">最高 Phase 觸發</span>':''}<span class="plan-source">來源：${htmlEscape([...new Set(o.sources)].join('、'))}</span></span></label>`).join(''):'<div class="tiny">本次無分數 &gt; 0 的護理問題建議。</div>';
  mb.innerHTML=s.measures.map(o=>`<label class="plan-check ${o.priority?'priority':''}"><input type="checkbox" data-plan-type="measure" data-plan="${htmlEscape(o.text)}"><span>${htmlEscape(o.text)}${o.priority?'<span class="badge" style="margin-left:6px">優先提示</span>':''}<span class="plan-source">來源：${htmlEscape([...new Set(o.sources)].join('、'))}</span></span></label>`).join('');
@@ -245,8 +276,8 @@ function finish(){
  if(window.PCOC_UPLOAD_COMPLETE){alert('本次紀錄已成功上傳。要建立下一筆請先按「清除」重填。');return}
  if(window.PCOC_UPLOAD_UNCERTAIN){alert('上一筆上傳結果尚未確認，請先在 SharePoint 依 assessment_id 查核，避免重複送出。');return}
  const cid=document.getElementById('caseId').value.trim();
- if(!cid){alert('請先輸入虛構病歷號（測試可用 TEST-001）');document.getElementById('caseId').focus();return}
- if(!/^TEST[-_]/i.test(cid)){alert('目前僅允許 TEST- 開頭的虛構 Case ID；不可輸入真實病歷號。');return}
+ if(!cid){alert('請先輸入虛構編號（測試可用 TEST-001）');document.getElementById('caseId').focus();return}
+ if(!/^TEST[-_]/i.test(cid)){alert('目前僅允許 TEST- 開頭的虛構 Case ID；不可輸入真實病人識別資料。');return}
  const timeField=document.getElementById('encounterDateTime');
  try {
    const admittedTaipei=window.PCOC_TIME.fromInput(timeField.value);
@@ -382,7 +413,7 @@ function makePCOCDraft(phase){
   // 一筆評估一個 UUID；同一次預覽修改時沿用，按「清除」才產生下一個。禁止弱亂數 fallback。
   assessment_id:(currentAssessmentId ||= crypto.randomUUID()),
   record_id:(window.PCOC_AUTH_ACCOUNT?.username || '').trim().toLowerCase(),
-  saved_at:window.PCOC_TIME.now(),app_version:'1.9.3',data_schema_version:6,date:date.value||'',
+  saved_at:window.PCOC_TIME.now(),app_version:'1.9.4',data_schema_version:6,date:date.value||'',
   case_id:caseId.value.trim(),patient_link_mode:patientLinkMode,
   assessor_ref:(window.PCOC_AUTH_ACCOUNT?.localAccountId || window.PCOC_AUTH_ACCOUNT?.username || ''),encounter_id:window.PCOC_TIME.fromInput(document.getElementById('encounterDateTime').value),
   diagnosis:dx.value.trim(),unit:document.getElementById('unit').value,shift:document.getElementById('shift').value,
@@ -410,7 +441,7 @@ function exportCSV(){const rs=getRecords();if(!rs.length){alert('目前沒有可
 function renderHistory(){const hb=document.getElementById('historyBox'),rs=getRecords().slice().reverse();hb.innerHTML=rs.length?rs.slice(0,50).map(r=>`<div class="row"><span>${r.date||'未填日期'}｜${r.case_id||'無代碼'}｜${r.assessment_type}<br><span class="tiny">${r.consciousness==='awake'?'清醒 SAS':'不清醒客觀評估'}</span></span><strong>Phase ${r.phase}</strong></div>`).join(''):'<div class="tiny">尚無紀錄</div>'}
 
 const FIELD_DICT=[
-['assessment_id','Text','每次獨立評估的 UUID／唯一鍵'],['record_id','Text','實際填寫護理師的 M365 UPN／可重複'],['saved_at','DateTime','資料儲存時間'],['app_version','Text','前端版本'],['data_schema_version','Whole number','資料結構版本'],['date','Date','評估日期'],['case_id','Text','病歷號 MRN；評估明細允許同一病人多筆'],['patient_link_mode','Text','manual／demo-linked；正式版可改為 HIS/API'],['assessor_ref','Text','MSAL 帳號識別（優先 Entra 本地 account ID）'],['encounter_id','DateTime','目前代表住院起始時間（台灣時間輸入；+08:00 明確標示時區）；未來 HIS 住院事件 ID 需另外拆分為 Text，並新建 admitted_at DateTime'],['diagnosis','Text','主要診斷；避免可識別資訊'],['unit','Text','病房別：3BI team 1／3BI team 2／3CI／4BI／5CI／6BI／燒傷加護病房／RCC'],['shift','Text','班別'],['assessment_type','Text','每日／惡化班／死亡班'],['consciousness','Text','awake／unconscious'],['phase','Whole number','最終 Phase 0–3'],['highest_item_score','Text','最終 Phase 觸發項目的原始分數；不同量尺同時觸發時以 | 分隔，不作加總'],['trigger_items','Text','造成最高 Phase 的項目 ID；多項以 | 分隔'],['care_priority','Text','依 Phase 產生的照護層級提示'],['nursing_problems','Text','依評估結果預選且護理師確認保留之護理問題；多項以 | 分隔'],['nursing_measures_confirmed','Text','護理師實際勾選採用／完成之措施；多項以 | 分隔'],['include_family','Whole number','1=納入病人／家屬評估'],['eligibility','Whole number','1=符合收案'],['eligibility_criteria','Text','符合的收案條件'],['sas_na_reason','Text','清醒 SAS 不適用原因（如適用）']
+['assessment_id','Text','每次獨立評估的 UUID／唯一鍵'],['record_id','Text','實際填寫護理師的 M365 UPN／可重複'],['saved_at','DateTime','資料儲存時間'],['app_version','Text','前端版本'],['data_schema_version','Whole number','資料結構版本'],['date','Date','評估日期'],['case_id','Text','人工填寫編號；目前不與 HIS/MRN 自動連結；同一編號允許多筆'],['patient_link_mode','Text','manual／demo-linked；正式版可改為 HIS/API'],['assessor_ref','Text','MSAL 帳號識別（優先 Entra 本地 account ID）'],['encounter_id','DateTime','目前代表住院起始時間（台灣時間輸入；+08:00 明確標示時區）；未來 HIS 住院事件 ID 需另外拆分為 Text，並新建 admitted_at DateTime'],['diagnosis','Text','主要診斷；避免可識別資訊'],['unit','Text','病房別：3BI team 1／3BI team 2／3CI／4BI／5CI／6BI／燒傷加護病房／RCC'],['shift','Text','班別'],['assessment_type','Text','每日／惡化班／死亡班；死亡班另外提示善終與家屬支持，不變更 Phase'],['consciousness','Text','awake／unconscious'],['phase','Whole number','最終 Phase 0–3'],['highest_item_score','Text','最終 Phase 觸發項目的原始分數；不同量尺同時觸發時以 | 分隔，不作加總'],['trigger_items','Text','造成最高 Phase 的項目 ID；多項以 | 分隔'],['care_priority','Text','依 Phase 產生的照護層級提示'],['nursing_problems','Text','依評估結果預選且護理師確認保留之護理問題；多項以 | 分隔'],['nursing_measures_confirmed','Text','護理師實際勾選採用／完成之措施；多項以 | 分隔'],['include_family','Whole number','1=納入病人／家屬評估'],['eligibility','Whole number','1=符合收案'],['eligibility_criteria','Text','符合的收案條件'],['sas_na_reason','Text','清醒 SAS 不適用原因（如適用）']
 ];
 function exportDictionary(){const extra=[...sasItems,...objectiveItems].map(x=>[x.id,'Whole number',x.name+' score']);const rows=[...FIELD_DICT,...extra];const csv='\ufeff'+[['field_name','data_type','description'],...rows].map(r=>r.map(csvEscape).join(',')).join('\n');downloadText(csv,'PCOC_PowerBI_DataDictionary.csv','text/csv;charset=utf-8')}
 function downloadText(txt,name,type){const blob=new Blob([txt],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -447,7 +478,7 @@ const CLOSURE_KEY='pcoc-closure-records-v1';
 let closureMode=false, ethicsNeed='';
 function setClosureMode(on){closureMode=on;document.getElementById('closureFields').style.display=on?'block':'none';document.getElementById('closureOn').classList.toggle('on',on);document.getElementById('closureOff').classList.toggle('on',!on)}
 function setEthics(v){ethicsNeed=v;document.getElementById('ethicsYes').classList.toggle('on',v==='需要');document.getElementById('ethicsNo').classList.toggle('on',v==='不需要');document.getElementById('caregiverFields').style.display=v==='需要'?'block':'none'}
-function saveClosure(){alert('V1.9.3 結案資料尚未建立獨立 SharePoint 串接，為避免個資存入本機，本功能目前停用。')}
+function saveClosure(){alert('V1.9.4 結案資料尚未建立獨立 SharePoint 串接，為避免個資存入本機，本功能目前停用。')}
 document.getElementById('closureOn').onclick=()=>setClosureMode(true);document.getElementById('closureOff').onclick=()=>setClosureMode(false);document.getElementById('ethicsYes').onclick=()=>setEthics('需要');document.getElementById('ethicsNo').onclick=()=>setEthics('不需要');document.getElementById('closureReason').onchange=e=>document.getElementById('closureOther').style.display=e.target.value==='其他'?'block':'none';document.getElementById('saveClosure').onclick=saveClosure;
 function resetAll(){
  if(window.PCOC_UPLOAD_UNCERTAIN){alert('上傳結果尚未確認，請先在 SharePoint 依 assessment_id 查核。為避免重複寫入，本頁暫不允許清除本筆。');return;}
@@ -475,7 +506,16 @@ function resetAll(){
  includeFamily=true;document.getElementById('familyOn').classList.add('on');document.getElementById('familyOff').classList.remove('on');
  render();updateProgress();window.scrollTo({top:0,behavior:'smooth'});
 }
-document.querySelectorAll('.chip[data-status]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip[data-status]').forEach(x=>x.classList.remove('on'));b.classList.add('on');status=b.dataset.status||'每日'});
+document.querySelectorAll('.chip[data-status]').forEach(b=>b.onclick=()=>{
+  if(window.PCOC_UPLOAD_COMPLETE||window.PCOC_UPLOAD_UNCERTAIN){alert('此筆已上傳或送出結果未確認，不可變更評估類型；需先依 assessment_id 核對。');return;}
+  const next=b.dataset.status||'每日';
+  if(status===next)return;
+  status=next;
+  document.querySelectorAll('.chip[data-status]').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('summary').style.display='none';
+  window.PCOC_PENDING=null;
+  window.PCOC_invalidateDraft?.();
+});
 document.getElementById('familyOn').onclick=()=>{includeFamily=true;document.getElementById('familyOn').classList.add('on');document.getElementById('familyOff').classList.remove('on');render();updateProgress()};document.getElementById('familyOff').onclick=()=>{includeFamily=false;familyItems().forEach(x=>delete scores[x.id]);document.getElementById('familyOff').classList.add('on');document.getElementById('familyOn').classList.remove('on');render();updateProgress()};document.querySelectorAll('#eligibilityStatic input[type=checkbox]:not(#noneStatic)').forEach(cb=>cb.addEventListener('change',()=>{const heart=[...document.querySelectorAll('#eligibilityStatic input[data-eg="0"]')].filter(x=>x.checked).length;const other=[...document.querySelectorAll('#eligibilityStatic input[data-eg]:not([data-eg="0"])')].some(x=>x.checked);const qualified=heart>=2||other;const title=document.getElementById('eligibilityTitle'),hint=document.getElementById('eligibilityHint');document.getElementById('noneStatic').checked=false;if(qualified){title.textContent='✓ 符合收案條件';title.style.color='var(--accent)';hint.textContent=heart>=2?'心衰竭條件已符合至少 2 項；可收案。':'第（二）至（八）項已有符合條件；可收案。'}else{title.textContent='尚未符合收案條件';title.style.color='var(--warn)';hint.textContent=heart===1?'目前心衰竭僅符合 1 項，需至少 2 項；或確認第（二）至（八）項。':'請點選符合的條件。';}}));document.getElementById('noneStatic').addEventListener('change',e=>{if(e.target.checked){document.querySelectorAll('#eligibilityStatic input[data-eg]').forEach(x=>x.checked=false);document.getElementById('eligibilityTitle').textContent='不符合收案條件';document.getElementById('eligibilityTitle').style.color='var(--danger)';document.getElementById('eligibilityHint').textContent='目前八大條件皆不符合。';}});document.getElementById('awakeBtn').onclick=()=>{consciousness='awake';Object.keys(scores).forEach(k=>delete scores[k]);document.getElementById('awakeBtn').classList.add('on');document.getElementById('unconsciousBtn').classList.remove('on');document.getElementById('modeNote').textContent='目前使用：意識清楚 SAS 0–10；單項最高分轉換 Phase（0／1–3／4–7／8–10）。';document.getElementById('sasNaCard').style.display='block';render()};document.getElementById('unconsciousBtn').onclick=()=>{consciousness='unconscious';Object.keys(scores).forEach(k=>delete scores[k]);document.getElementById('unconsciousBtn').classList.add('on');document.getElementById('awakeBtn').classList.remove('on');document.getElementById('modeNote').textContent='目前使用：意識不清客觀評估 0–3；單項最高分即 Phase。';document.getElementById('sasNaCard').style.display='none';document.getElementById('sasNaReason').value='';render()};document.getElementById('finish').onclick=finish;document.getElementById('reset').onclick=resetAll;
 document.getElementById('recordAbnormalOnly').onclick=()=>{nursingAbnormalOnly=!nursingAbnormalOnly;renderNursingRecordPreview()};
 document.getElementById('copyNursingRecord').onclick=copyNursingRecord;
