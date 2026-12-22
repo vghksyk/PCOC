@@ -23,13 +23,13 @@ el('logoutBtn').onclick=()=>{
  if(!window.PCOC_UPLOAD_UNCERTAIN&&confirm('切換示範護理師，未儲存的內容會清除。'))switchAccount(currentAccount.username==='護理師 A'?'護理師 B':'護理師 A');
 };
 el('sample').onclick=()=>{if(demo.seed()){visits.home().then(()=>el('metrics').querySelector('button')?.click())}};
-switchAccount('護理師 A');`);
+window.PCOC_START.stage='ready';switchAccount('護理師 A');`);
 const parts=[read('src/ward.js'),'class LookupError extends Error {}',read('src/visits.js'),read('src/visit-form.js'),read('src/board.js'),read('scripts/demo-adapter.js'),ui];
 const code=parts.map(strip).join('\n');
 source=source.replace('<head>',`<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">`)
 .replace('<link rel="stylesheet" href="./ward.css">',()=>'<style>'+read('ward.css')+'</style>')
 .replace('<script src="./date-time.js"></script>',()=>'<script>'+read('public/date-time.js')+'</script>')
-.replace('<script src="./config.js"></script>',()=>'<script>'+config+'</script>')
+.replace('<script src="./config.js?v=202"></script>',()=>'<script>'+config+'</script>')
 .replace('<script type="module" src="/src/graph-integration.js"></script>',()=>'<script>(()=>{'+code+'})();</script>')
 .replace('>登出</button>','>切換人員</button>')
 .replace('<div id="metrics"', '<div class="demo-note"><b>離線示範</b>　限填虛構資料，重新整理即清空。</div><div id="metrics"')

@@ -1,4 +1,4 @@
-/** PCOC V2.0.1: no network or patient information */
+/** PCOC V2.0.2: no network or patient information */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -39,7 +39,7 @@ assert.ok(start>0&&end>start);
 const makeGraphFields=vm.runInNewContext(`${graph.slice(start,end)}\nmakeGraphFields`,{cfg,window:context.window,Date});
 const mk=(id,nurse,phase)=>({assessment_id:id,record_id:nurse,case_id:'000917',assessor_ref:nurse,
 encounter_id:time.fromInput('2026-11-24T14:35'),saved_at:'2026-11-26T11:00:00.000+08:00',
-data_schema_version:7,app_version:'2.0.1',phase,pain:0,oral:null,trigger_items:'pain'});
+data_schema_version:7,app_version:'2.0.2',phase,pain:0,oral:null,trigger_items:'pain'});
 const A=makeGraphFields(mk(randomUUID(),'nurse-a@example.test',1));
 const B=makeGraphFields(mk(randomUUID(),'nurse-b@example.test',2));
 const C=makeGraphFields(mk(randomUUID(),'nurse-a@example.test',3));
@@ -57,7 +57,7 @@ assert.throws(()=>makeGraphFields({...mk(randomUUID(),'nurse-a@example.test',1),
 assert.throws(()=>makeGraphFields({...mk(randomUUID(),'nurse-a@example.test',1),saved_at:'2026-11-26T03:00:00.000Z'}),/台灣時間/);
 assert.match(html,/id="encounterDateTime" type="datetime-local" step="60"/);
 assert.match(html,/window\.PCOC_TIME\.fromInput\(document\.getElementById\('encounterDateTime'\)\.value\)/);
-assert.match(html,/app_version:'2\.0\.1',data_schema_version:7/);
+assert.match(html,/app_version:'2\.0\.2',data_schema_version:7/);
 assert.match(html,/window\.PCOC_TIME\.today\(\)/);
 assert.match(html,/function phaseFromScore\(/);
 assert.match(graph,/method:'POST'/);

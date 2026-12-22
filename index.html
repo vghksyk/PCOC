@@ -64,12 +64,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </style></head>
 <body><section id="authGate" class="auth-gate" role="region" aria-label="奇美 Microsoft 365 登入">
   <div class="auth-card">
-    <div class="auth-logo">PCOC <span>2.0.1</span></div>
+    <div class="auth-logo">PCOC <span>2.0.2</span></div>
     <h1>重症 PCOC 電子評估</h1>
     <p>請先使用獲院方授權的奇美 Microsoft 365 帳號登入，再進行評估。</p>
     <p class="auth-alert">僅限授權人員。請依院方核准的資料範圍操作，離開共用電腦前請登出。</p>
-    <div id="authMessage" class="auth-message" role="status" aria-live="polite">正在載入登入模組…</div>
+    <div id="authMessage" class="auth-message" role="status" aria-live="polite">[P01] 尚未啟動登入程式。若持續顯示，請確認已啟用 JavaScript，並重新載入本頁。</div>
+    <div hidden id="wardInfo" class="auth-message"></div>
     <button type="button" class="btn primary" id="loginBtn" disabled>登入奇美 Microsoft 365</button>
+    <button type="button" class="btn primary" id="probeLogout" hidden>登出 Microsoft 365</button>
     <p class="tiny">登入由 Microsoft Entra ID 處理，網頁不會要求或保存你的密碼，也不會使用 Client Secret。</p>
   </div>
 </section>
@@ -143,6 +145,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </main>
 <div class="actions"><div class="wrap"><button id="enroll" class="btn primary" hidden>確認收案</button><button class="btn secondary" id="reset">清除</button><button class="btn primary" id="finish">完成評估</button></div></div>
 </section>
+<script>
+(function(){
+  const box=document.getElementById('authMessage');
+  box.textContent='正在啟動評估及登入程式…';
+  const startup=window.PCOC_START={stage:'form',failed:false};
+  const fail=(text)=>{
+    if(startup.failed || startup.stage==='ready')return;
+    startup.failed=true;box.textContent=text;
+    document.getElementById('loginBtn').disabled=true;
+  };
+  addEventListener('error',function(e){
+    if(startup.stage==='config')fail('[P02] config.js 遺失、無法讀取或格式錯誤。請核對與首頁同層的設定檔。');
+    else if(startup.stage==='form')fail('[P03] 評估程式啟動失敗。請確認已完整上傳本版首頁。');
+    else fail('[P04] 登入程式無法啟動，請重新載入並核對首頁版本。');
+  },true);
+  setTimeout(function(){
+    if(startup.failed||startup.stage==='ready')return;
+    box.textContent=startup.stage==='config'?'[P02] 讀取 config.js 逾時，請核對設定檔。':'[P05] 啟動超過 15 秒。請檢查連線或以無痕視窗開啟首頁。';
+  },15000);
+})();
+</script>
 <script src="./date-time.js"></script>
 <script>
 const objectiveItems=[
@@ -446,7 +469,7 @@ function makePCOCDraft(phase){
   assessment_id:(currentAssessmentId ||= crypto.randomUUID()),
   ...window.PCOC_VISIT.fields(),
   record_id:(window.PCOC_AUTH_ACCOUNT?.username || '').trim().toLowerCase(),
-  saved_at:window.PCOC_TIME.now(),app_version:'2.0.1',data_schema_version:7,date:date.value||'',
+  saved_at:window.PCOC_TIME.now(),app_version:'2.0.2',data_schema_version:7,date:date.value||'',
   case_id:caseId.value.trim(),patient_link_mode:patientLinkMode,
   assessor_ref:(window.PCOC_AUTH_ACCOUNT?.localAccountId || window.PCOC_AUTH_ACCOUNT?.username || ''),encounter_id:window.PCOC_TIME.fromInput(document.getElementById('encounterDateTime').value),
   diagnosis:dx.value.trim(),unit:document.getElementById('unit').value,shift:document.getElementById('shift').value,
@@ -534,6 +557,8 @@ document.getElementById('copyHandoff').onclick=copySummary;
 document.getElementById('date').value=window.PCOC_TIME.today();render();
 </script>
 </div>
-<script src="./config.js"></script>
+<script>window.PCOC_START.stage='config';</script>
+<script src="./config.js?v=202"></script>
+<script>window.PCOC_START.stage='login';</script>
 <script type="module" src="/src/graph-integration.js"></script>
 </body></html>

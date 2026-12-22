@@ -1,5 +1,5 @@
 /**
- * PCOC V2.0.1 — Microsoft 365 delegated login + SharePoint scoped visit lookup and append-only assessment writes.
+ * PCOC V2.0.2 — Microsoft 365 delegated login + SharePoint scoped visit lookup and append-only assessment writes.
  * No client secret; no local PHI storage; no automatic writes upon assessment preview.
  * SharePoint internal names, permissions and destination must be verified by hospital IT.
  */
@@ -43,7 +43,8 @@ function configurationIssues() {
   if (cfg.assessmentIdUniqueVerified !== true) problems.push('assessment_id 尚未確認唯一值設定');
   if (cfg.encounterIdDateTimeVerified !== true) problems.push('encounter_id 的 SharePoint DateTime（含時間）設定尚未核對');
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cfg.activeListId)||cfg.activeListId===cfg.listId||cfg.wardVerified!==true)problems.push('請先完成 5CI 收案主檔與欄位驗收');
-  if(!cfg.approvedHome||cfg.approvedHome!==location.origin+location.pathname||location.protocol!=='https:')problems.push('尚未設定核准的部署網址');
+  if(!cfg.approvedHome||cfg.approvedHome!==location.origin+location.pathname.replace(/index\.html$/,'')||location.protocol!=='https:')problems.push('尚未設定核准的部署網址');
+  if(cfg.testOnly===true || ['visit_key','shift_key','bed_no'].some(key=>cfg.fieldMap?.[key]!==key))problems.push('請核對 V2 的 config.js 及三個新增欄位');
   return problems;
 }
 function updateUploadButton() {
@@ -80,7 +81,7 @@ window.PCOC_resetUpload = () => {
   statusBadge.textContent='預覽';
 };
 
-const visits=setupVisits(graphStore(cfg),graphToken,()=>!!currentAccount && !isUploading);
+const visits=setupVisits(graphStore(cfg),graphToken,()=>!!currentAccount && !isUploading && !configurationIssues().length);
 window.PCOC_VISIT=visits;
 // Do not allow changes during a POST or to a finalized assessment.
 function protectForm() {
@@ -116,16 +117,29 @@ function handleAuthError(err) {
   const code = err?.errorCode || err?.code || 'auth_error';
   showMessage('登入未完成（'+code+'）。請資訊室確認 Client ID、SPA Redirect URI 與 Graph 委託授權。');
 }
+const start=window.PCOC_START;
+const probeLogout=document.getElementById('probeLogout');
+const oidcOnly=configurationIssues().length>0;
+const expectedHome=location.origin+location.pathname.replace(/index\.html$/,'');
+function stopInit(text){
+  start.stage='ready';loginBtn.disabled=true;showMessage(text);
+}
 async function initializeAuth() {
-  if(configurationIssues().length){showMessage(configurationIssues().join('。'));return}
-  if (!cfg.clientId || !cfg.tenantId || !cfg.redirectUri) {
-    showMessage('缺少公開應用程式設定，請資訊室確認 config.js。');
-    return;
+  if(start.failed)return;
+  const validId=x=>/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
+  if(!validId(cfg.clientId)||!validId(cfg.tenantId)||!cfg.redirectUri)
+    return stopInit('[P02] 未載入完整的 config.js。請確認檔案與首頁同層，並核對應用程式及租用戶識別碼。');
+  if(location.protocol!=='https:' || cfg.redirectUri!==expectedHome+'redirect.html' || (cfg.approvedHome && cfg.approvedHome!==expectedHome))
+    return stopInit('[P06] 網址與設定不符。請由已登錄的 HTTPS 首頁進入，核對 config.js 及登入回呼。');
+  if(!window.isSecureContext || !window.crypto?.subtle || !window.crypto?.randomUUID)
+    return stopInit('[P07] 此環境無法啟動登入。請使用支援安全連線的新版瀏覽器。');
+  if(oidcOnly){
+    const info=document.getElementById('wardInfo');
+    info.hidden=false;
+    info.textContent='[W01] 床位看板尚未啟用，暫停讀寫 SharePoint。\n'+configurationIssues().join('。')+'。';
+    loginBtn.textContent='僅測試 Microsoft 365 登入';
   }
-  // Reject unexpected redirects to avoid misconfigured login origin.
-  if (!cfg.redirectUri.startsWith(window.location.origin+'/')) {
-    showMessage('Redirect URI 不是本站來源，已停止登入。');return;
-  }
+  showMessage('正在初始化 Microsoft 365…');
   try {
     pca = new PublicClientApplication({
       auth:{
@@ -141,22 +155,40 @@ async function initializeAuth() {
     const response=await pca.handleRedirectPromise();
     if (response?.account) pca.setActiveAccount(response.account);
     const account=pca.getActiveAccount() || pca.getAllAccounts().find(a=>a.tenantId?.toLowerCase()===cfg.tenantId.toLowerCase());
-    if (account) {
+    start.stage='ready';
+    if(account && oidcOnly){
+      if(account.tenantId?.toLowerCase()!==cfg.tenantId.toLowerCase()){
+        showMessage('帳號與院方租用戶不符，請登出後再試。');
+      }else{
+        showMessage(response?.account?'Microsoft 365 登入回呼成功。看板尚未啟用。':'已找到院方登入工作階段。要重新測試回呼，請先登出。');
+      }
+      loginBtn.hidden=true;probeLogout.hidden=false;
+      probeLogout.onclick=async()=>{
+        probeLogout.disabled=true;
+        try{await pca.logoutRedirect({account,postLogoutRedirectUri:expectedHome})}
+        catch{showMessage('登出未完成，請關閉共用瀏覽器視窗。');probeLogout.disabled=false}
+      };
+      return;
+    }
+    if(account){
       pca.setActiveAccount(account);
       signedIn(account);
-    } else {
-      showMessage('尚未登入。請使用已獲 SharePoint 權限的奇美 M365 帳號。');
+    }else{
+      showMessage(oidcOnly?'登入模組已就緒。現在可單獨測試奇美帳號登入。':'尚未登入。請使用已獲 SharePoint 權限的奇美 M365 帳號。');
     }
     loginBtn.disabled=false;
-  } catch(err) {handleAuthError(err);loginBtn.disabled=false;}
+  }catch(err){
+    const code=String(err?.errorCode||err?.name||'init_error').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,50);
+    stopInit('[P08] 登入初始化或回呼失敗（'+code+'）。請關閉此分頁，再從首頁重新開啟。');
+  }
 }
 loginBtn.addEventListener('click',async()=>{
-  if (!pca) return;
+  if (!pca||start.failed||start.stage!=='ready') return;
   loginBtn.disabled=true;
   showMessage('正在轉往 Microsoft 365 登入頁…');
-  try {
-    await pca.loginRedirect({scopes:[cfg.graphScope||'Sites.Selected']});
-  } catch(err) {handleAuthError(err);loginBtn.disabled=false;}
+  try{
+    await pca.loginRedirect({scopes:oidcOnly?['openid','profile']:[cfg.graphScope||'Sites.Selected']});
+  }catch(err){handleAuthError(err);loginBtn.disabled=false;}
 });
 document.getElementById('logoutBtn').addEventListener('click',async()=>{
   if (!pca || !currentAccount)return;

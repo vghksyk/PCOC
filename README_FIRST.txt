@@ -1,5 +1,23 @@
-﻿PCOC 5CI V2.0.1　護理操作及資訊室交接說明
+﻿PCOC 5CI V2.0.2　護理操作及資訊室交接說明
 2026/12/23　5CI 專用版本　資料結構第 7 版
+
+【V2.0.2 登入修復】
+此原始碼 ZIP 供維護用，不要上傳到網站。已部署 V2.0.1 的站台可先備份，再只更新修復包中的
+index.html 與 redirect.html，與原有 config.js 同層。請保留原本的設定，不需刪除 assets、
+date-time.js、5ci.html 或修改任何清單。不需要換回呼網址。發布後以無痕視窗由首頁開啟。
+本版會將登入、時間處理、樣式及回呼所需程式包進兩個 HTML，保留獨立的 config.js。
+建置後若要重新發布，請以本次核對過的設定為準，勿讓範本覆蓋現有設定。
+
+【登入畫面判讀】
+P01 或 P04　檢查是否載入正確版本，是否允許執行 JavaScript。
+P02　config.js 遺失或內容異常。請由最後可用備份核對，不要填入密碼或秘密值。
+P03　評估程式未啟動。確認上傳的是完整建置成果。
+P05　載入逾時。請檢查網路，從無痕視窗開啟首頁。
+P06　網址檢查不符。確認 HTTPS 首頁與已登錄的同目錄 redirect.html。
+P07　瀏覽器環境不支援安全登入。請用更新的 Chrome 或 Edge。
+P08　初始化或回呼失敗。回報錯誤代碼即可，不要貼權杖及完整回呼網址。
+W01　已可單獨測試 M365 登入，收案主檔、欄位或部署網址尚未核對，本模式不讀寫 SharePoint。
+已有登入工作階段時會另行提示。登入後請登出。登入測試成功不能證明清單權限與寫入正常。
 
 【先看這裡】
 單檔 5ci.html 可直接用電腦瀏覽器開啟。開啟時 19 床均未收案，點「載入範例」可顯示 10 床模擬收案，請一律輸入虛構資料。
@@ -80,19 +98,19 @@ D. 設定與建置
    1. 確認 public/config.js 的 clientId、tenantId、siteId、listId 為核准的應用及清單。
       activeListId 填入新收案主檔 GUID。核對 fieldMap，三個新增欄位及主檔須依以上英文名稱建立。
       approvedHome 填核准使用的 HTTPS 首頁，須含最後的斜線。redirectUri 填同來源的已登錄 SPA 回呼網址。
-      若實際路徑非 /PCOC/，修改 vite.config.js 的 base 並重建。請勿只修改網址卻未登錄回呼。
+      若實際路徑非 /PCOC/，須核對該路徑及登入回呼。請勿只修改網址卻未登錄回呼。
       管理者確認兩表、索引、權限與使用環境後，才將 wardVerified 設為 true 進行受控驗收。
       此旗標是操作提示，無法取代伺服器的存取控制。應由管理者管理部署權限。
-   2. 原始碼 ZIP 可解壓至 D:\PCOC\PCOC_5CI_V2.0.1。使用 Windows 命令提示字元執行
+   2. 原始碼 ZIP 可解壓至 D:\PCOC\PCOC_5CI_V2.0.2。使用 Windows 命令提示字元執行
 
-      cd /d D:\PCOC\PCOC_5CI_V2.0.1
+      cd /d D:\PCOC\PCOC_5CI_V2.0.2
       npm ci
       npm test
       npm run build
 
       若需建立新的離線示範檔，另執行 node scripts/demo.mjs 產生 5ci.html。示範檔不可當作連線網站。
-      兩個 classic script 提示來自 public/config.js 及 public/date-time.js，請確認 dist 含此兩檔。
-   3. DIST 另附尚未啟用的建置成果。若採用相同 /PCOC/ 路徑，可由管理者核對並設定 dist/config.js。
+      建置輸出應有 index.html、redirect.html、config.js。
+   3. 修復包只含兩個 HTML，沿用線上設定。若採用相同 /PCOC/ 路徑，可由管理者核對並設定 dist/config.js。
       部署僅使用核准的 dist 內容，備份原站及設定，請勿以示範檔取代正式入口，也勿上傳原始碼。避免不同版本混用快取。
    4. 兩位護理師各用自己的授權帳號，以虛構號碼試收案、跨帳號帶入、換班、轉床及結案。
       確認表單的前導零正確、看板不顯示姓名或病歷號、三種評估各自計入、舊資料未被覆蓋。
