@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24786b">
+<title>5CI 床位看板｜PCOC 離線示範</title><meta name="referrer" content="no-referrer"><style>#pcocApp{--deep:#153a36;--muted:#556d70;background:#f1f6f5;min-height:100vh;color:#193733}
+#pcocApp button,#pcocApp select{font-family:inherit}
+#pcocApp .login-strip{background:#103e38;border:none}
+#pcocApp .login-strip-inner,#board,#notice{max-width:1540px;margin:auto;padding:22px 28px}
+#pcocApp .login-strip-inner,.identity,.ward-head,.ward-tools,.bed-top,.dlg-title,.pair,.board-foot,#tabs{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#pcocApp .login-strip-inner{min-height:105px}
+.brand{font-size:23px;font-weight:800;color:white;line-height:1.45}
+.brand small{display:block;font-size:14px;font-weight:400;color:#d5e9e5;margin-top:6px}
+.identity{min-width:0;font-size:13px;color:#e5f3f0;max-width:42%}
+.identity b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pcocApp .identity button{flex-shrink:0;color:white;background:transparent;border:1px solid #bad5d0;font-size:13px;border-radius:24px;padding:8px 12px}
+#pcocApp .outline,#editor .chip{font-size:15px;padding:10px 14px;border:1px solid #d5e0de;border-radius:9px;color:#203d39;background:white;font-weight:500}
+#pcocApp .chip.on,#pcocApp .outline:hover,#pcocApp .identity button:hover{background:#d8efea;color:#13695e;border-color:#91c7bb}
+#board .ward-head{margin:20px 0 13px;align-items:center;flex-wrap:wrap}
+#editor .ward-head{margin:0 0 8px}
+#board h1{font-size:21px;margin:0 0 3px;color:var(--deep);line-height:1.3}
+#clock,#updated,.guide,.muted,.board-foot{font-size:14px;color:#506762;font-variant-numeric:tabular-nums}
+#clock strong{margin:0 6px;color:#17665b}
+.demo-note{background:#fff6e1;border:1px solid #ecdfc1;color:#68491f;font-size:14px;padding:12px 15px;line-height:1.5;border-radius:13px;margin-bottom:18px}
+#metrics:not(:empty){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#metrics button{border:1px solid #d9e2df;border-radius:16px;background:white;color:#50635f;text-align:left;padding:16px 18px;font-size:14px;min-height:98px}
+#metrics button[aria-pressed=true],#metrics button:hover{border-color:#398f7d;box-shadow:0 0 0 1px #398f7d}
+#metrics strong{display:block;font-size:32px;line-height:1.25;margin-top:5px;color:#153733}
+#metrics button:nth-child(3) strong,.guide span:first-child,.due .state{color:#b0281d}
+#metrics button:last-child strong,.guide span:nth-child(2),.done .state{color:#126c52}
+.ward-tools{gap:8px;flex-wrap:wrap}
+#beds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:stretch}
+#beds .bed{padding:12px;min-height:168px;border-radius:14px;border:1px solid #d8e3df;background:#f9fbfa;display:flex;flex-direction:column}
+#beds .due{background:#fff1f0;border-color:#d9847c}
+#beds .done{background:#edf9f1;border-color:#96c5ab}
+.bed-top h3{margin:0;font-size:20px;color:#183531;line-height:30px}
+#beds .manage,.bed-top span{font-size:12px;background:#eaf0ee;color:#465b56;border-radius:22px;padding:4px 7px;font-weight:600}
+#beds .manage{background:#ffffffbf;min-height:29px;border:1px solid #19373324;color:#26433e;padding:4px 10px}
+.state{margin:6px 0 2px;color:#50635f;font-size:14px}
+.done .state,.due .state{font-weight:650}
+.last{font-size:14px;color:#4f655f;line-height:1.5}
+.miss{font-size:13px;color:#974505;margin:2px 0 5px}
+#beds .work{width:100%;margin-top:auto;border:1px solid #d4dfdc;background:white;color:#233c38;border-radius:9px;font-size:14px;min-height:37px}
+#beds .due .work{background:#b0281d;border-color:#b0281d;color:white}
+#beds .done .work{background:#d6efe0;border-color:#d6efe0;color:#145d48}
+#beds button:hover{filter:brightness(.96)}
+.guide{margin:6px 0 10px;line-height:1.85;font-size:13px}
+.guide span{margin-right:15px;display:inline-block}
+.board-foot{margin:15px 0 2px;flex-wrap:wrap}
+#tabs button{color:#24594e;border:0;border-radius:8px;padding:8px;background:transparent;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#tabs button[aria-pressed=true]{background:#103e38;color:white}
+.archives details{border-top:1px solid #d8e3df;font-size:14px;padding:12px 0;line-height:1.65}
+.archives summary{font-weight:bold;cursor:pointer}
+.archives details>div{font-size:13px;padding:4px 8px 8px;background:#f1f6f5}
+#beds .empty{grid-column:1/-1;text-align:center;padding:40px;color:#486465}
+#details{width:min(460px,94vw);padding:22px;border-radius:20px;border:0;color:#163d41;max-height:90dvh}
+#details::backdrop{background:#102e3466}
+#details h2,#details h3{margin:0}
+#details h3{font-size:16px;margin:18px 0 10px}
+#details .wide{width:100%}
+#details .records{font-size:14px;max-height:220px;overflow:auto}
+.records>div{padding:10px 2px;border-bottom:1px solid #e0e9e9}
+.pair{margin:8px 0}
+.pair select{flex:1;min-width:0;background:#fff;color:#234b4c;border:1px solid #cbdcd9;border-radius:10px;padding:11px;font-size:15px}
+#pcocApp #closeCase{color:#9f342b}
+#notice,#formNote,#dialogError{padding:12px 15px;margin-bottom:10px;background:#feebdd;color:#8e361b;border-radius:10px}
+#pcocApp #caseId:read-only{font-weight:bold;letter-spacing:.06em}
+#pcocApp input:disabled,#pcocApp select:disabled{opacity:1;color:#305356;-webkit-text-fill-color:#305356}
+#pcocApp .lookup-row button{white-space:nowrap}
+#pcocApp #visitBody{min-inline-size:0}
+#pcocApp header{top:0}
+.loading{cursor:progress}
+.loading #pcocApp::before{content:'';position:fixed;z-index:100;top:0;left:0;right:0;height:3px;background:#298777}
+@media(max-width:1110px){#beds{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:950px){#beds{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:790px){#beds{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:690px){
+ #beds{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #pcocApp .login-strip-inner,#board,#notice{padding:13px 11px}
+ #pcocApp .login-strip-inner{min-height:82px;gap:2px}
+ .brand{font-size:clamp(15px,4.5vw,20px)}.brand small{font-size:11px;letter-spacing:-.25px}
+ .identity{display:grid;justify-items:end;gap:4px;max-width:26%;font-size:11px}
+ .identity b{max-width:100%;min-width:0}
+ #pcocApp .identity button{padding:6px 10px;font-size:12px}
+ .demo-note{font-size:12px;margin-bottom:12px;padding:8px 10px}
+ #board h1{font-size:18px}
+ #metrics:not(:empty){gap:6px}
+ #metrics button{text-align:center;font-size:12px;padding:8px 0;min-height:67px;border-radius:11px}
+ #metrics strong{font-size:23px;margin-top:3px}
+ #board .ward-head{margin:15px 0 10px;gap:9px}
+ #clock{font-size:12px}#clock strong{margin:0 3px}
+ .ward-tools{width:100%;gap:5px}
+ #board .ward-tools button{padding:9px 2px;flex:1 0 auto;font-size:13px}
+ #updated{font-size:12px}
+ #beds .bed{min-height:134px;padding:8px;border-radius:12px}
+ .bed-top h3{font-size:18px;line-height:26px}
+ .bed-top{gap:0}.bed-top span{display:none}
+ #beds .manage{font-size:11px;padding:3px 6px;min-height:26px}
+ .state,.last,.miss{font-size:13px}.state{margin:4px 0 2px}
+ .free .state{font-size:0}.free .state:after{content:'未收案';font-size:14px}
+ #beds .work{font-size:14px;min-height:36px;padding:3px 0}
+ #beds .free .work{background:#eff2f1;border-color:transparent}
+ #pcocApp .outline,#editor .chip{font-size:13px;padding:9px 10px}
+ #editor .title{font-size:16px}
+ .guide,.board-foot,#tabs button{font-size:12px}
+ #tabs{gap:3px;flex-wrap:wrap}#tabs button{padding:7px 4px}
+ .guide span{margin-right:9px}
+}
+@media(max-width:360px){#beds{gap:5px}#board{padding:9px 7px}#beds .bed{padding:7px 5px}.bed-top h3{font-size:16px}#editor .title{font-size:14px}#board .ward-tools button,.state,.last,.miss{font-size:12px}#metrics button{font-size:11px}}
+@media(max-width:309px){#beds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{#board,#details,#loginStrip,#notice{display:none!important}}
+.marks{display:flex;align-items:center;gap:4px;margin:5px 0 6px;line-height:1.55}
+.marks span{font-size:12px;color:#576772;border-radius:5px;text-align:center;flex:1;background:#e8eeef}
+.marks [data-state="已完成"]{color:#126148;background:#d2eee3}
+.marks [data-state="待評估"]{color:#9e2e26;background:#fbe0dc}
+.marks [data-state="缺評"]{background:#ffe6b6;color:#804c04;font-weight:700}
+.records details{background:#fff4e1;padding:9px;border-radius:8px;color:#77451a;line-height:1.75;margin:4px 0 9px}
+.records summary{cursor:pointer}
+@media(max-width:600px){.marks{gap:2px}.marks span{font-size:11px}.last{font-size:12px}}
+#enroll{order:2}
+#editor #return{flex-shrink:0}
+#editor #formNote{line-height:1.5}
+#editor .field{min-width:0;max-width:100%}
+</style>
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#1f2b2a;--muted:#6d7b78;--line:#dce5e2;--accent:#24786b;--soft:#e8f3f0;--warn:#9b6b1f;--danger:#a54545}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:14px 16px 10px;backdrop-filter:blur(10px)}
+.wrap{max-width:820px;margin:auto}.title{font-weight:800;font-size:20px}.sub{font-size:12px;color:var(--muted);margin-top:3px}.progress{height:7px;background:#e8eeec;border-radius:99px;margin-top:10px;overflow:hidden}.bar{height:100%;width:0;background:var(--accent);transition:.2s}
+main{max-width:820px;margin:auto;padding:14px 14px 110px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px;box-shadow:0 2px 9px rgba(25,60,52,.04)}
+.section{font-size:17px;font-weight:800;margin-bottom:4px}.hint{font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:11px}.options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.opt{appearance:none;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:12px;min-height:72px;color:var(--ink);font-size:14px;line-height:1.4}.opt b{display:block;font-size:16px;margin-bottom:3px}.opt.selected{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 1px var(--accent) inset}.opt.s3.selected{border-color:var(--danger);background:#faeeee}.field{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:16px;background:#fff;margin-top:8px}.summary{display:none}.phase{font-size:28px;font-weight:900;margin:3px 0 5px}.badge{display:inline-block;padding:5px 9px;border-radius:99px;background:var(--soft);color:var(--accent);font-weight:700;font-size:13px}.rows{margin-top:12px}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border-bottom:0}.row strong{white-space:nowrap}.actions{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:20}.actions .wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:9px}.btn{border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:800}.secondary{background:#edf1f0;color:#33413f}.primary{background:var(--accent);color:#fff}.tiny{font-size:11px;color:var(--muted);line-height:1.4;margin-top:8px}.switchline{display:flex;gap:8px;align-items:center;margin-top:8px}.chip{border:1px solid var(--line);border-radius:99px;background:#fff;padding:8px 11px}.chip.on{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}@media(max-width:520px){.options{grid-template-columns:1fr}.opt{min-height:62px}.title{font-size:18px}}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.method-btn{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:16px 12px;text-align:left;font-size:15px;font-weight:800;color:var(--ink)}.method-btn small{display:block;color:var(--muted);font-weight:500;margin-top:5px}.method-btn.on{border-color:var(--accent);background:var(--soft);color:var(--accent)}.sas-options{display:grid;grid-template-columns:repeat(11,1fr);gap:5px}.sas-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 2px;font-size:14px;font-weight:800;color:var(--ink)}.sas-btn.selected{background:var(--soft);border-color:var(--accent);color:var(--accent)}.sas-legend{font-size:11px;color:var(--muted);margin-top:8px}.mode-note{padding:10px 12px;border-radius:11px;background:#f8faf9;color:var(--muted);font-size:12px;margin-top:10px}@media(max-width:520px){.sas-options{grid-template-columns:repeat(6,1fr)}.method-grid{grid-template-columns:1fr}}@media print{header,.actions,.no-print{display:none!important}main{padding:0}.card{box-shadow:none;break-inside:avoid}}
+.elig-head{width:100%;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;margin-top:8px;font-size:15px;font-weight:800;text-align:left}.elig-head.open{border-color:var(--accent);background:var(--soft)}.elig-arrow{font-size:18px;transition:.2s}.elig-head.open .elig-arrow{transform:rotate(180deg)}.elig-body{display:none;padding:7px 4px 10px}.elig-body.open{display:block}.elig-body .chip{display:block;width:100%;margin:6px 0;text-align:left;border-radius:11px;line-height:1.4}details.elig-detail{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:8px;overflow:hidden}details.elig-detail summary{padding:13px 14px;font-size:15px;font-weight:800;cursor:pointer;list-style:none}details.elig-detail summary::-webkit-details-marker{display:none}details.elig-detail summary:after{content:"⌄";float:right;font-size:18px}details.elig-detail[open] summary{background:var(--soft);color:var(--accent)}details.elig-detail[open] summary:after{content:"⌃"}.elig-static-body{padding:7px 10px 10px}.elig-check{display:flex;gap:10px;align-items:flex-start;padding:11px 10px;margin:6px 0;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:14px;line-height:1.4}.elig-check input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--accent)}.nonecheck{margin-top:12px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kpi{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcfc}.kpi .n{font-size:24px;font-weight:900;margin-top:4px}.bars{margin-top:12px}.barrow{display:grid;grid-template-columns:90px 1fr 42px;gap:8px;align-items:center;margin:9px 0;font-size:12px}.track{height:12px;border-radius:99px;background:#e8eeec;overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:99px}.bi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}.panel h4{margin:0 0 8px;font-size:14px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.bi-grid{grid-template-columns:1fr}}
+.record-box{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.record-preview{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px 13px;font:inherit;font-size:14px;line-height:1.65;background:#fbfcfc;color:var(--ink)}
+.record-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:9px}
+.record-actions .btn{padding:12px}
+@media(max-width:520px){.record-actions{grid-template-columns:1fr}}
+
+.plan-box{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.plan-phase{padding:11px 12px;border-radius:11px;background:#f8faf9;margin:8px 0 12px;font-size:13px;line-height:1.55}
+.plan-group{margin-top:12px}.plan-title{font-weight:800;font-size:14px;margin-bottom:7px}
+.plan-check{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin:7px 0;background:#fff;font-size:13px;line-height:1.45}
+.plan-check.priority{border-color:#d9b56d;background:#fff9ed}
+.plan-check input{width:19px;height:19px;flex:0 0 auto;accent-color:var(--accent);margin-top:1px}
+.plan-source{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.plan-note{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
+
+
+[hidden]{display:none!important}
+.auth-gate{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(160deg,#e4f3ee,#f7faf8)}
+.auth-card{width:min(480px,100%);padding:28px 24px;border-radius:22px;background:white;box-shadow:0 15px 45px rgba(29,69,59,.10);border:1px solid #dbe7e4}
+.auth-card h1{font-size:25px;margin:10px 0}.auth-card p{line-height:1.55;color:#556360}
+.auth-logo{font-weight:900;font-size:22px;color:var(--accent)}.auth-logo span{font-size:13px;padding:4px 9px;border-radius:20px;background:#e7f3f0}
+.auth-alert{padding:12px;border-radius:12px;background:#fff5db;border:1px solid #ead8aa;font-size:13px}
+.auth-message{padding:12px;border:1px solid var(--line);border-radius:11px;margin:14px 0;white-space:pre-line;font-size:14px}
+.auth-card .btn{width:100%;cursor:pointer}.btn:disabled{opacity:.48;cursor:not-allowed}
+.login-strip{background:#e8f3f0;border-bottom:1px solid #cbded8}.login-strip-inner{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 16px;font-size:13px}
+.login-strip .chip{padding:5px 10px}
+.upload-panel{padding:15px;background:#f2f8f6;border:1px solid #bcd9d0;border-radius:13px;margin-top:18px}
+.upload-consent{display:flex;gap:9px;align-items:flex-start;line-height:1.5;font-size:14px}
+.upload-consent input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--accent)}
+.upload-state{font-size:13px;line-height:1.55;margin-top:12px;padding:11px;border-radius:10px;background:white;white-space:pre-line}
+html{scroll-padding:98px 0 100px}
+#fixedTime{background:var(--soft);border-radius:10px;padding:12px;color:#1f5047;font-weight:700;font-variant-numeric:tabular-nums}
+.lookup-row{display:flex;gap:10px;align-items:stretch;margin:10px 0}
+.lookup-row input{flex:1;min-width:0;margin:0}
+.lookup-row button{flex:none;padding:10px 18px}
+.lookup-note,.criteria-note{font-size:14px;color:#36655c;line-height:1.55;overflow-wrap:anywhere}
+.lookup-note[data-error="true"]{color:var(--danger);font-weight:bold}
+.criteria-note{background:var(--soft);padding:10px;border-radius:10px;white-space:pre-line}
+#visitHint:not(:empty){margin-top:10px}
+#caseId:read-only,#encounterDateTime:disabled{background:#f0f5f3;color:#1f5047;-webkit-text-fill-color:#1f5047;opacity:1}
+#encounterDateTime{min-width:0;max-width:100%}
+.method-grid .method-btn{text-align:center;font-size:17px;cursor:pointer}
+.method-grid .method-btn.on{box-shadow:inset 0 0 0 1px var(--accent)}
+#eligibilityStatic input:disabled{cursor:default}
+#loginStrip .wrap{overflow-wrap:anywhere}
+button:not(:disabled){cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4281af;outline-offset:2px}
+@media(max-width:520px){.method-grid{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><section id="authGate" class="auth-gate" role="region" aria-label="奇美 Microsoft 365 登入">
+  <div class="auth-card">
+    <div class="auth-logo">PCOC <span>2.0.1</span></div>
+    <h1>重症 PCOC 電子評估</h1>
+    <p>請先使用獲院方授權的奇美 Microsoft 365 帳號登入，再進行評估。</p>
+    <p class="auth-alert">僅限授權人員。請依院方核准的資料範圍操作，離開共用電腦前請登出。</p>
+    <div id="authMessage" class="auth-message" role="status" aria-live="polite">正在載入登入模組…</div>
+    <button type="button" class="btn primary" id="loginBtn" disabled>登入奇美 Microsoft 365</button>
+    <p class="tiny">登入由 Microsoft Entra ID 處理，網頁不會要求或保存你的密碼，也不會使用 Client Secret。</p>
+  </div>
+</section>
+<div id="pcocApp" hidden>
+<div class="login-strip" id="loginStrip"><div class="login-strip-inner">
+ <div class="brand">5CI｜PCOC 每班照護追蹤<small>19 床床位管理（不含 4、14 床） · 重症安寧評估</small></div>
+ <div class="identity"><b id="signedInAccount"></b><button id="logoutBtn" class="chip" type="button">切換人員</button></div>
+</div></div>
+<div id="notice" role="status" hidden></div>
+<section id="board" aria-label="床位看板">
+ <div class="demo-note"><b>離線示範</b>　限填虛構資料，重新整理即清空。</div><div id="metrics" role="group" aria-label="篩選床位"></div>
+ <div class="ward-head"><div><h1>床位總覽</h1><div id="clock"></div></div>
+ <div class="ward-tools"><button id="sample" class="outline">載入範例</button><button class="outline" id="archive">已結案紀錄</button><button class="outline" data-filter="all">顯示全部</button><button class="outline" id="refresh">↻ 更新</button></div></div>
+ <div id="beds" aria-live="polite"></div>
+ <div class="board-foot"><div id="tabs"></div><span id="updated"></span></div>
+ <div class="guide"><span>● 本班未完成</span><span>● 本班已完成</span><span>● 未收案</span>　依台灣時間換班，保留過去缺評班次。<br>點「管理」查看班別、轉床或結案。未收案僅表示尚未登錄 PCOC。</div>
+</section>
+<dialog id="details" aria-labelledby="dialogTitle"><div class="dlg-title"><h2 id="dialogTitle"></h2><button aria-label="關閉" id="dismiss" class="outline">關閉</button></div><div id="dialogBody"></div></dialog>
+<section id="editor" hidden>
+<header><div class="wrap"><div class="ward-head"><div class="title" id="formTitle"></div><button id="return" class="outline" type="button">返回看板</button></div><div class="progress"><div class="bar" id="bar"></div></div></div></header>
+<main>
+<div id="formNote" role="alert" hidden></div>
+<div class="card no-print" id="caseCard">
+<label class="section" for="caseId">病歷號（示範限填虛構號碼）</label>
+<div class="lookup-row"><input class="field" id="caseId" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="例如 000917，限虛構號碼"><button id="lookup" type="button" class="outline">查詢</button></div>
+<div class="lookup-note" id="caseSource" role="status"></div>
+</div>
+<fieldset id="visitBody" disabled style="border:0;padding:0;margin:0;min-width:0">
+<div class="card no-print" id="admissionCard">
+ <label class="section" for="encounterDateTime">住院起始日期與時間</label>
+ <div class="hint">台灣時間，精準到分鐘。請核對入院時間，勿填轉床時間。</div>
+ <input class="field" id="encounterDateTime" type="datetime-local" step="60" autocomplete="off" required disabled>
+ <div id="fixedTime" hidden></div>
+ <div id="visitHint" class="lookup-note" role="status"></div>
+</div>
+<div class="card" id="assessmentCard"><div class="section">① 本次評估</div><input class="field" id="date" type="date"><input class="field" id="dx" placeholder="主要診斷（選填；避免可識別資訊）"><div class="options" style="margin-top:8px"><select class="field" id="unit" style="margin:0"><option value="">病房別（必填）</option><option>3BI team 1</option><option>3BI team 2</option><option>3CI</option><option>4BI</option><option>5CI</option><option>6BI</option><option>燒傷加護病房</option><option>RCC</option></select><select class="field" id="shift" style="margin:0"><option value="">班別（必填）</option><option>白班</option><option>小夜</option><option>大夜</option></select></div><div class="switchline"><button class="chip on" data-status="每日">例行評估</button><button class="chip" data-status="惡化班">惡化班</button><button class="chip" data-status="死亡班">死亡班</button></div></div>
+<div class="card no-print" id="eligibilityCard"><div class="section">② 收案條件</div><div class="hint">先確認是否符合收案。依 114.2 制定表單：第（二）至（八）項任一符合即可收案；第（一）心衰竭需符合至少 2 項。</div><div id="criteriaNote" class="criteria-note" hidden></div><div id="eligibilityStatic"><details class="elig-detail"><summary>（一）心衰竭｜需符合至少 2 項</summary><div class="elig-static-body"><label class="elig-check"><input type="checkbox" data-eg="0" data-eo="0"><span>EF ≤20%</span></label><label class="elig-check"><input type="checkbox" data-eg="0" data-eo="1"><span>CHF 分期 ≥ III</span></label><label class="elig-check"><input type="checkbox" data-eg="0" data-eo="2"><span>曾 CPCR（含病史）</span></label><label class="elig-check"><input type="checkbox" data-eg="0" data-eo="3"><span>反覆心衰竭住院</span></label></div></details><details class="elig-detail"><summary>（二）腦衰竭</summary><div class="elig-static-body"><label class="elig-check"><input type="checkbox" data-eg="1" data-eo="0"><span>嚴重腦傷／腦創傷／梗塞（出血／缺血）或缺氧性腦病變 1 週，GCS 仍 ≤8 分或瀕死徵象</span></label></div></details><details class="elig-detail"><summary>（三）肺衰竭</summary><div class="elig-static-body"><label class="elig-check"><input type="checkbox" data-eg="2" data-eo="0"><span>肺纖維化、COPD 併 PaO₂ ≤55、PCO₂ ≥50、SpO₂ ≤88%、肺心症或肺高壓造成右心衰竭</span></label></div></details><details class="elig-detail"><summary>（四）肝衰竭</summary><div class="elig-static-body"><label class="elig-check"><input type="checkbox" data-eg="3" data-eo="0"><span>PT INR >1.5 且 Alb &lt;2.5，併肝性腦病變（NH₃ >72）、自發細菌性腹膜炎或食道靜脈瘤出血</span></label></div></details><details class="elig-detail"><summary>（五）腎衰竭</summary><div class="elig-static-body"><label class="elig-check"><input type="checkbox" data-eg="4" data-eo="0"><span>急性：Cr >4，併洗腎或拒洗腎</span></label><label class="elig-check"><input type="checkbox" data-eg="4" data-eo="1"><span>慢性：ESRD 併洗腎，或 CKD ≥4 期（GFR &lt;30）併洗腎或拒洗腎</span></label></div></details><details class="elig-detail"><summary>（六）癌末</summary><div class="elig-static-body"><label class="elig-check"><input type="checkbox" data-eg="5" data-eo="0"><span>癌轉移且對癌症治療效果不佳，並有高鈣、惡性疼痛、呼吸困難、發燒、腫瘤潰瘍或出血等症狀</span></label></div></details><details class="elig-detail"><summary>（七）安寧／末期判定</summary><div class="elig-static-body"><label class="elig-check"><input type="checkbox" data-eg="6" data-eo="0"><span>已會診安寧執行末期判定、診斷</span></label></div></details><details class="elig-detail"><summary>（八）其他</summary><div class="elig-static-body"><label class="elig-check"><input type="checkbox" data-eg="7" data-eo="0"><span>其他或罕見疾病</span></label></div></details><label class="elig-check nonecheck"><input type="checkbox" id="noneStatic"><span>以上皆不符合</span></label></div><div class="card" id="eligibilityResult" style="margin:12px 0 0;background:#f8faf9"><b id="eligibilityTitle">尚未判定收案資格</b><div class="tiny" id="eligibilityHint">請點選符合的條件；若皆不符合則不收案。</div></div></div>
+<div class="card no-print" id="methodCard">
+ <div class="section">③ 評估方式</div>
+ <div class="method-grid" role="group" aria-label="評估方式">
+  <button type="button" class="method-btn" id="sasBtn" aria-pressed="false">SAS</button>
+  <button type="button" class="method-btn" id="objectiveBtn" aria-pressed="false">客觀評估</button>
+ </div>
+ <div class="mode-note" id="modeNote" role="status">尚未選擇評估方式。</div>
+</div>
+<section id="measureBody"><div class="card no-print"><div class="section">④ 社會／心理／靈性評估</div><div class="hint">依院內表單，此部分填寫對象為病人或家屬（每日評估）。若本班無適用評估對象，可關閉。</div><div class="switchline"><button class="chip on" id="familyOn">納入病人／家屬評估</button><button class="chip" id="familyOff">本班無適用對象</button></div></div><div class="card no-print" id="sasNaCard" style="display:none"><div class="section">SAS 不適用</div><div class="hint">院內 SAS 表單設有「不適用（須寫原因）」欄。若本次 SAS 不適用，請輸入原因；一般評估可留白。</div><input class="field" id="sasNaReason" placeholder="不適用原因（選填）"></div><div id="form"></div>
+</section>
+</fieldset>
+<div class="card summary" id="summary"><span class="badge" id="statusBadge">完成</span><div class="mode-note" id="methodSummary"></div><div class="phase" id="phase">Phase —</div><div class="hint"><b>本量表不計算總分。</b> Phase 依各項分數換算後，取最高單項判定。</div><div class="hint" id="maxHint"></div><div class="rows" id="sumRows"></div>
+<div class="plan-box">
+<div class="section" style="font-size:16px">護理問題／措施建議</div>
+<div class="hint">依本次 <b>Phase ＋異常項目／觸發項目</b> 帶入建議；選「死亡班」時另加入善終照護與家屬哀傷支持建議。護理問題會依評估結果預選，可自行取消；護理措施僅提供提示，<b>不會預設為已執行</b>，請在實際採用／完成後勾選，再產生護理紀錄。</div>
+<div id="phaseCareHint" class="plan-phase"></div>
+<div class="plan-group"><div class="plan-title">建議護理問題</div><div id="problemSuggestions"></div></div>
+<div class="plan-group"><div class="plan-title">建議護理措施｜採用／完成後再勾選</div><div id="measureSuggestions"></div></div>
+<div class="plan-note">此區為 clinical decision support 提示，不取代護理師臨床判斷、醫囑、單位標準作業流程或院內既有護理計畫。若院內護理問題名稱有固定字典，可再將此處用語對應成正式名稱。</div>
+</div>
+<div class="record-box"><div class="section" style="font-size:16px">護理紀錄預覽</div><div class="hint">系統僅依本次已完成的 PCOC 評估產生紀錄草稿，不會自動寫入 HIS，也不會自行加入未確認的護理處置。請護理人員確認內容後再複製貼入護理紀錄。</div>
+<div class="switchline"><button type="button" class="chip on" id="recordAbnormalOnly">只顯示異常項目</button><span class="tiny" id="recordModeHint">目前僅列出分數 &gt; 0 的項目。</span></div>
+<textarea id="nursingRecordPreview" class="record-preview" aria-label="護理紀錄預覽"></textarea>
+<div class="record-actions"><button type="button" class="btn primary" id="copyNursingRecord">一鍵複製護理紀錄</button><button type="button" class="btn secondary" id="copyHandoff">複製交班摘要</button></div>
+<div class="tiny">可先在上方文字框自行修正內容，再按「一鍵複製護理紀錄」。若切換「只顯示異常項目」，系統會重新產生草稿。</div></div>
+<div id="spUploadPanel" class="upload-panel no-print" aria-label="示範清單 儲存">
+   <div class="section" style="font-size:16px">儲存本次評估</div>
+   <div class="hint">請確認所有評估分數、Phase、護理問題與已勾選措施。<b>本頁只會模擬儲存，無法跨裝置共用</b>；相同病歷號可由不同評估者重複新增，不會覆蓋歷史。</div><div id="assessmentIdPreview" class="tiny" aria-live="polite">本次 assessment_id：完成評估預覽後產生</div>
+   <label class="upload-consent"><input type="checkbox" id="reviewConfirmed">我已核對病歷號、床號、班別與本次評估內容。</label>
+   <button class="btn primary" type="button" id="spUploadBtn" style="width:100%;margin-top:9px" disabled>模擬儲存</button>
+   <div id="spUploadState" class="upload-state" role="status" aria-live="polite">請先完成評估並確認措施。</div>
+  </div>
+<div class="tiny">判定方式依原表：「單項分數最高分對照 Phase 分級」。本工具為減少重複查表與手算之輔助介面；正式臨床使用前仍請由單位核對原量表文字與流程。</div></div>
+</main>
+<div class="actions"><div class="wrap"><button id="enroll" class="btn primary" hidden>確認收案</button><button class="btn secondary" id="reset">清除</button><button class="btn primary" id="finish">完成評估</button></div></div>
+</section>
+<script>/**
+ * PCOC 時間規格：所有臨床輸入、顯示與匯出以 Asia/Taipei（UTC+08:00）為準。
+ * Graph 採帶 +08:00 時區偏移的 ISO 8601；示範清單 服務端可能自行正規化為 UTC。
+ * 不採用電腦當地時區，也不把沒有時區的字串直接寫入 DateTime。
+ */
+(function (global) {
+  'use strict';
+  const offset = '+08:00';
+  const zone = 'Asia/Taipei';
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: zone, calendar: 'gregory', numberingSystem: 'latn',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+  function partsOf(instant) {
+    const result = {};
+    formatter.formatToParts(instant).forEach(x => { if (x.type !== 'literal') result[x.type] = x.value; });
+    return result;
+  }
+  function validInput(localValue) {
+    if (typeof localValue !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(localValue)) return false;
+    const [year, month, day, hour, minute] = localValue.match(/\d+/g).map(Number);
+    const check = new Date(Date.UTC(year, month - 1, day, hour, minute));
+    return check.getUTCFullYear() === year && check.getUTCMonth() === month - 1 &&
+      check.getUTCDate() === day && check.getUTCHours() === hour && check.getUTCMinutes() === minute;
+  }
+  function fromInput(localValue) {
+    if (!validInput(localValue)) throw new Error('無效住院時間，請使用 YYYY-MM-DDTHH:mm');
+    return `${localValue}:00${offset}`;
+  }
+  function now() {
+    const date = new Date();
+    const x = partsOf(date);
+    const millis = String(date.getMilliseconds()).padStart(3, '0');
+    return `${x.year}-${x.month}-${x.day}T${x.hour}:${x.minute}:${x.second}.${millis}${offset}`;
+  }
+  function today() { return now().slice(0, 10); }
+  function isTaipeiISO(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?\+08:00$/.test(value)) return false;
+    const ms = Date.parse(value);
+    if (!Number.isFinite(ms) || !validInput(value.slice(0, 16))) return false;
+    const x = partsOf(new Date(ms));
+    const actual = `${x.year}-${x.month}-${x.day}T${x.hour}:${x.minute}:${x.second}`;
+    return actual === value.slice(0, 19);
+  }
+  function display(value) {
+    const d = new Date(value);
+    if (!Number.isFinite(d.getTime())) throw new Error('無效時間資料');
+    const x = partsOf(d);
+    return `${x.year}/${x.month}/${x.day} ${x.hour}:${x.minute}:${x.second}（台灣時間）`;
+  }
+  function toInput(iso) {
+    if(typeof iso!=='string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00(?:\.0+)?(?:Z|[+-]\d{2}:\d{2})$/.test(iso)
+        || !validInput(iso.slice(0,16)) || !Number.isFinite(Date.parse(iso))) throw new Error('無效入院時間');
+    const x=partsOf(new Date(iso));
+    return [x.year,x.month,x.day].join('-')+'T'+x.hour+':'+x.minute;
+  }
+  global.PCOC_TIME = Object.freeze({toInput,zone, offset, fromInput, now, today, isTaipeiISO, display});
+})(window);
+</script>
+<script>
+const objectiveItems=[
+ {id:'pain',name:'疼痛分數',hint:'CPOT',opts:[['0','舒適｜CPOT 0–2'],['1','輕微疼痛｜CPOT 3–4'],['2','嚴重疼痛｜CPOT 5–7'],['3','非常痛苦｜CPOT ≥8']]},
+ {id:'gi',name:'腸胃道',hint:'包括腸蠕動減少',opts:[['0','無腸胃道症狀'],['1','噁心、嘔吐、進食少量（≤1/3 量）、腹脹等症狀只有 1 項'],['2','噁心、嘔吐、進食少量（≤1/3 量）、腹脹等症狀有 2–3 項'],['3','噁心、嘔吐、進食少量（≤1/3 量）、腹脹等症狀皆有']]},
+ {id:'edema',name:'水腫',hint:'',opts:[['0','無水腫'],['1','水腫 1–2+'],['2','水腫 3–4+'],['3','嚴重水腫合併發性水泡或滲液']]},
+ {id:'oral',name:'口腔清潔',hint:'收案後新增傷害',opts:[['0','口腔乾淨、完整'],['1','口乾、痰塊等，需加強口腔清潔步驟'],['2','口乾、痰塊且潰瘍，需增加保濕產品使用'],['3','口乾、痰塊且潰瘍伴流血，需照會醫療團隊增加用藥']]},
+ {id:'body',name:'身體清潔',hint:'指新增髒污、局部傷害',opts:[['0','乾淨無異味'],['1','身體異味，需加強清潔'],['2','有非手術傷口、管路照護需每班一次'],['3','有非手術傷口、管路照護每班 >1 次，需其他醫事人員協助']]},
+ {id:'turn',name:'翻身／壓傷',hint:'收案後新增壓傷',opts:[['0','無新增壓傷'],['1','使用敷料下無壓傷'],['2','使用敷料仍有壓傷'],['3','經常翻身擺位且加強防壓敷料，仍易發紅且有新壓傷，需照護醫療團隊']]},
+ {id:'accept',name:'家屬｜接受病人即將死亡程度',hint:'此區為家屬每日評估',family:true,opts:[['0','完全了解（臨終；幾天內死亡）'],['1','大部分了解（惡化；治療後功能逐漸下降或症狀加劇）'],['2','部分了解（不穩定；出現新問題或症狀急速惡化）'],['3','沒有準備（覺得症狀與問題有適當地被控制住）']]},
+ {id:'prep',name:'家屬｜後事準備度',hint:'死亡地點、出院方式、完成四道、衣物',family:true,opts:[['0','已準備好（4 項）'],['1','大部分準備（至少 3 項）'],['2','部分準備（1–2 項）'],['3','沒有準備']]},
+ {id:'grief',name:'家屬｜哀傷表現',hint:'',family:true,opts:[['0','無哭泣，可對答'],['1','哭泣，可對答'],['2','持續哭泣，無法應對'],['3','持續哭泣且有自責、自傷行為']]}
+];
+const sasItems=[
+ {id:'sleep',name:'睡眠困擾'},{id:'appetite',name:'食慾困擾'},{id:'nausea',name:'噁心嘔吐'},{id:'gi_sas',name:'腸胃不適'},{id:'dyspnea',name:'呼吸困難'},{id:'fatigue',name:'倦怠疲憊'},{id:'pain_sas',name:'疼痛'}
+];
+const scores={}; let status='每日'; let includeFamily=true; let assessmentMethod=null;
+function patientItems(){return assessmentMethod==='SAS'?sasItems:assessmentMethod==='客觀評估'?objectiveItems.filter(x=>!x.family):[]}
+function familyItems(){return objectiveItems.filter(x=>x.family)}
+function phaseFromScore(v,it){const isSAS=!!it&&sasItems.some(x=>x.id===it.id);v=Number(v);return isSAS?(v===0?0:v<=3?1:v<=7?2:3):v}
+
+function render(){const f=document.getElementById('form');f.innerHTML='';if(!assessmentMethod){f.innerHTML='<div class="card"><div class="hint" style="margin:0">請先選擇「SAS」或「客觀評估」。</div></div>';updateProgress();return;} patientItems().forEach(it=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<div class="section">${it.name}</div><div class="hint">${it.hint||'請選最符合目前狀況的一項'}</div><div class="${assessmentMethod==='SAS'?'sas-options':'options'}"></div>`;const o=c.querySelector(assessmentMethod==='SAS'?'.sas-options':'.options');if(assessmentMethod==='SAS'){for(let v=0;v<=10;v++){const b=document.createElement('button');b.type='button';b.className='sas-btn';b.textContent=v;b.onclick=()=>{if(window.PCOC_UPLOAD_COMPLETE){alert('本次已儲存，請先清除再建立新筆');return}scores[it.id]=v;o.querySelectorAll('.sas-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');updateProgress();document.getElementById('summary').style.display='none';window.PCOC_PENDING=null;window.PCOC_invalidateDraft?.()};o.appendChild(b)}const legend=document.createElement('div');legend.className='sas-legend';legend.style.gridColumn='1/-1';legend.textContent='0 無症狀｜1–3 輕微｜4–7 中度｜8–10 嚴重';o.appendChild(legend)}else{it.opts.forEach(([sc,t])=>{const b=document.createElement('button');b.type='button';b.className='opt s'+sc;b.innerHTML=`<b>${sc} 分</b>${t}`;b.onclick=()=>{if(window.PCOC_UPLOAD_COMPLETE){alert('本次已儲存，請先清除再建立新筆');return}scores[it.id]=+sc;o.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');updateProgress();document.getElementById('summary').style.display='none';window.PCOC_PENDING=null;window.PCOC_invalidateDraft?.()};o.appendChild(b)})}f.appendChild(c)});if(includeFamily)familyItems().forEach(it=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<div class="section">${it.name}</div><div class="hint">${it.hint||'請選最符合目前狀況的一項'}</div><div class="options"></div>`;const o=c.querySelector('.options');it.opts.forEach(([sc,t])=>{const b=document.createElement('button');b.type='button';b.className='opt s'+sc;b.innerHTML=`<b>${sc} 分</b>${t}`;b.onclick=()=>{if(window.PCOC_UPLOAD_COMPLETE){alert('本次已儲存，請先清除再建立新筆');return}scores[it.id]=+sc;o.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');updateProgress();document.getElementById('summary').style.display='none';window.PCOC_PENDING=null;window.PCOC_invalidateDraft?.()};o.appendChild(b)});f.appendChild(c)});updateProgress()}
+function activeItems(){return [...patientItems(),...(includeFamily?familyItems():[])]}
+function updateProgress(){const a=activeItems();const done=a.filter(x=>scores[x.id]!==undefined).length;document.getElementById('bar').style.width=(a.length?done/a.length*100:0)+'%'}
+let nursingAbnormalOnly=true;
+let currentAssessmentId=null;
+
+const PHASE_CARE={
+  0:'Phase 0｜維持現有照護計畫，依原計畫持續評估。',
+  1:'Phase 1｜持續監測與追蹤症狀變化，確認既有照護措施效果。',
+  2:'Phase 2｜重新評估相關症狀與影響因素，檢視照護計畫與處置效果，必要時與醫療團隊討論。',
+  3:'Phase 3｜優先重新評估病況與高分症狀；依病人實際狀況及單位流程通知醫療團隊／啟動進一步處置。'
+};
+
+const NURSING_GUIDE={
+ sleep:{
+  problems:['睡眠型態紊亂'],
+  measures:['評估睡眠困擾原因、夜間干擾因素及休息品質','依病人狀況調整環境刺激與照護活動，提供適當休息時段']
+ },
+ appetite:{
+  problems:['營養攝取不足風險'],
+  measures:['評估食慾、實際進食量及影響進食因素','依需要檢視營養支持並與營養／醫療團隊討論']
+ },
+ nausea:{
+  problems:['噁心／嘔吐'],
+  measures:['評估噁心嘔吐發作頻率、誘因、內容物及與進食之關係','依醫囑執行相關處置並重新評估症狀改善情形']
+ },
+ gi_sas:{
+  problems:['腸胃道不適'],
+  measures:['評估腹脹、排便、進食量、噁心／嘔吐等腸胃症狀','檢視腸胃道相關照護與既有處置效果']
+ },
+ dyspnea:{
+  problems:['呼吸困難'],
+  measures:['重新評估呼吸頻率、呼吸型態、SpO₂及呼吸困難程度','確認現行氧療、姿勢與舒適措施是否適切','若呼吸困難持續或惡化，依病況及單位流程通知醫療團隊']
+ },
+ fatigue:{
+  problems:['疲憊／活動耐受不良'],
+  measures:['評估疲憊程度、活動耐受及可能影響因素','依病人耐受度安排活動與休息，減少不必要耗能']
+ },
+ pain_sas:{
+  problems:['疼痛'],
+  measures:['重新評估疼痛部位、性質、強度及影響','確認既有止痛措施與用藥效果並於介入後再評估']
+ },
+ pain:{
+  problems:['疼痛'],
+  measures:['依 CPOT 及臨床表現重新評估疼痛與不適來源','確認既有止痛／舒適措施效果並於介入後再評估']
+ },
+ gi:{
+  problems:['腸胃道不適'],
+  measures:['評估腹脹、噁心／嘔吐、排便及進食狀況','檢視腸胃道照護與相關處置效果，異常持續時依流程回報']
+ },
+ edema:{
+  problems:['水腫','皮膚破損高危險群'],
+  measures:['評估水腫部位與程度、皮膚狀況及輸出入量','加強水腫部位皮膚保護與壓力照護，依病況持續追蹤']
+ },
+ oral:{
+  problems:['口腔組織損傷'],
+  measures:['評估口腔黏膜、乾燥、潰瘍、痰塊及出血情形','依照護計畫加強口腔清潔與保濕；若潰瘍／出血惡化依流程回報']
+ },
+ body:{
+  problems:['皮膚完整性受損／身體清潔需求'],
+  measures:['評估皮膚、非手術傷口及管路周邊狀況','依需要執行清潔、傷口與管路照護並持續評估']
+ },
+ turn:{
+  problems:['皮膚破損高危險群／壓傷風險'],
+  measures:['評估受壓部位皮膚與壓傷風險','依病況執行翻身擺位、減壓及防壓措施並追蹤皮膚變化']
+ },
+ accept:{
+  problems:['善終照護需求／病情理解不足'],
+  measures:['評估病人／家屬對病況與可能病程的理解及主要擔憂','與醫療團隊提供一致資訊，依需要連結安寧或跨專業支持']
+ },
+ prep:{
+  problems:['善終準備需求'],
+  measures:['評估家屬對後續照護、死亡地點、出院方式與相關準備需求','依需要連結安寧、社工或其他跨專業資源']
+ },
+ grief:{
+  problems:['哀傷'],
+  measures:['評估家屬哀傷反應、因應能力與支持系統','提供情緒支持與陪伴；若持續無法應對、自責或有自傷風險，立即依流程通知醫療團隊並確保安全']
+ }
+};
+
+
+// 死亡班專用：僅為護理計畫/家屬支持建議，不代表醫師已宣告死亡；亦不改變 PCOC Phase。
+// 護理問題可預選由護理師取消；措施一律不預選，避免將建議誤記成已執行。
+const DEATH_SHIFT_GUIDE={
+  problems:[
+    '善終照護需求',
+    '家屬哀傷調適支持需求'
+  ],
+  measures:[
+    '依既定照護目標與病人意願提供舒適照護，維護隱私與尊嚴（適用於死亡前）',
+    '依醫師確認死亡及院內流程提供遺體照護，尊重病人與家屬之文化或信仰需求（適用於死亡後）',
+    '評估家屬對病況／死亡資訊的理解、情緒反應、支持系統及哀傷需求',
+    '傾聽家屬感受並提供陪伴與道別空間，尊重家屬意願，不強迫進行任何儀式',
+    '視家屬需要說明後續照護與行政流程，必要時連結安寧、社工、心理或靈性支持資源',
+    '若家屬出現自傷意念、明顯失控或安全疑慮，依院內流程立即通報並協助安全處置'
+  ]
+};
+function appendDeathShiftGuidance(problemMap,measureMap,assessmentType){
+  if(assessmentType!=='死亡班') return;
+  const source='死亡班｜善終與家屬支持';
+  for(const text of DEATH_SHIFT_GUIDE.problems){
+    if(!problemMap.has(text))problemMap.set(text,{text,sources:[],priority:true});
+    const o=problemMap.get(text); if(!o.sources.includes(source))o.sources.push(source);o.priority=true;
+  }
+  for(const text of DEATH_SHIFT_GUIDE.measures){
+    if(!measureMap.has(text))measureMap.set(text,{text,sources:[],priority:true});
+    const o=measureMap.get(text); if(!o.sources.includes(source))o.sources.push(source);o.priority=true;
+  }
+}
+
+function htmlEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function buildSuggestions(){
+ const a=activeItems();
+ if(!a.length)return {phase:0,triggers:[],problems:[],measures:[]};
+ const phase=Math.max(...a.map(it=>phaseFromScore(scores[it.id],it)));
+ const triggers=a.filter(it=>phaseFromScore(scores[it.id],it)===phase).map(it=>it.id);
+ const abnormal=a.filter(it=>Number(scores[it.id])>0);
+ const sourceItems=[...abnormal].sort((x,y)=>(triggers.includes(y.id)?1:0)-(triggers.includes(x.id)?1:0));
+ const problemMap=new Map(), measureMap=new Map();
+ sourceItems.forEach(it=>{
+   const guide=NURSING_GUIDE[it.id]; if(!guide)return;
+   (guide.problems||[]).forEach(t=>{if(!problemMap.has(t))problemMap.set(t,{text:t,sources:[],priority:false});const o=problemMap.get(t);o.sources.push(it.name.replace('家屬｜',''));if(triggers.includes(it.id))o.priority=true});
+   (guide.measures||[]).forEach(t=>{if(!measureMap.has(t))measureMap.set(t,{text:t,sources:[],priority:false});const o=measureMap.get(t);o.sources.push(it.name.replace('家屬｜',''));if(triggers.includes(it.id))o.priority=true});
+ });
+ appendDeathShiftGuidance(problemMap,measureMap,status);
+ // Phase 層級提示本身也列為一項措施，但不預選。
+ const phaseText=PHASE_CARE[phase]||'';
+ if(phaseText) measureMap.set(phaseText,{text:phaseText,sources:['Phase '+phase],priority:phase>=2});
+ return {phase,triggers,problems:[...problemMap.values()],measures:[...measureMap.values()]};
+}
+function selectedPlan(type){
+ return [...document.querySelectorAll(`#${type==='problem'?'problemSuggestions':'measureSuggestions'} input[data-plan]:checked`)].map(x=>x.dataset.plan);
+}
+function renderNursingSuggestions(){
+ const s=buildSuggestions();
+ document.getElementById('phaseCareHint').innerHTML=`<b>${htmlEscape(PHASE_CARE[s.phase]||'')}</b>` + (status==='死亡班' ? '<div style="margin-top:8px"><b>死亡班加強提示：</b>額外列出善終護理問題與家屬哀傷支持措施。<b>死亡班不是 Phase 3</b>；死亡前／死亡後措施須視實際情況選擇，均不自動視為已執行。</div>' : '');
+ const pb=document.getElementById('problemSuggestions'), mb=document.getElementById('measureSuggestions');
+ pb.innerHTML=s.problems.length?s.problems.map((o,i)=>`<label class="plan-check ${o.priority?'priority':''}"><input type="checkbox" data-plan-type="problem" data-plan="${htmlEscape(o.text)}" checked><span><b>${htmlEscape(o.text)}</b>${o.priority?'<span class="badge" style="margin-left:6px">最高 Phase 觸發</span>':''}<span class="plan-source">來源：${htmlEscape([...new Set(o.sources)].join('、'))}</span></span></label>`).join(''):'<div class="tiny">本次無分數 &gt; 0 的護理問題建議。</div>';
+ mb.innerHTML=s.measures.map(o=>`<label class="plan-check ${o.priority?'priority':''}"><input type="checkbox" data-plan-type="measure" data-plan="${htmlEscape(o.text)}"><span>${htmlEscape(o.text)}${o.priority?'<span class="badge" style="margin-left:6px">優先提示</span>':''}<span class="plan-source">來源：${htmlEscape([...new Set(o.sources)].join('、'))}</span></span></label>`).join('');
+ document.querySelectorAll('#problemSuggestions input[data-plan],#measureSuggestions input[data-plan]').forEach(x=>x.addEventListener('change',()=>{renderNursingRecordPreview();syncCurrentPlanToStoredRecord()}));
+}
+
+function finish(){
+ if(!window.PCOC_AUTH_ACCOUNT){alert('請先登入示範 帳號');return}
+ if(window.PCOC_UPLOAD_COMPLETE){alert('本次紀錄已成功儲存。要建立下一筆請先按「清除」重填。');return}
+ if(window.PCOC_UPLOAD_UNCERTAIN){alert('上一筆儲存結果尚未確認，請先在 示範清單 依 assessment_id 查核，避免重複送出。');return}
+ const cid=document.getElementById('caseId').value.trim();
+ const issue=window.PCOC_VISIT?.validate();
+ if(!window.PCOC_VISIT||issue){alert(issue||'住院查詢尚未就緒。');return}
+ const timeField=document.getElementById('encounterDateTime');
+ try {
+   const admittedTaipei=window.PCOC_TIME.fromInput(timeField.value);
+   if(Date.parse(admittedTaipei)>Date.now()+5*60*1000){alert('住院時間不可晚於目前時間，請核對。');timeField.focus();return;}
+ } catch(_) {alert('請選擇正確的住院起始日期與時間（精準到分鐘）。');timeField.focus();return;}
+ if(!document.getElementById('date').value || !document.getElementById('unit').value || !document.getElementById('shift').value){alert('請填寫評估日期、病房別與班別，以利 示範清單／Power BI 統計。');return}
+ if(!assessmentMethod){alert('請先選擇評估方式');return}
+ const a=activeItems();
+ if(a.some(x=>scores[x.id]===undefined)){
+   const miss=a.filter(x=>scores[x.id]===undefined)[0];
+   alert('還有未完成項目：'+miss.name);
+   alert('請完成後再送出');
+   return
+ }
+ const vals=a.map(x=>phaseFromScore(scores[x.id],x));
+ const max=Math.max(...vals);
+ const maxItems=a.filter(x=>phaseFromScore(scores[x.id],x)===max).map(x=>x.name.replace('家屬｜',''));
+ document.getElementById('phase').textContent='Phase '+max;
+ document.getElementById('maxHint').textContent='最高單項／Phase 觸發項目：'+maxItems.join('、');
+ document.getElementById('statusBadge').textContent='預覽完成・尚未儲存';
+ const rows=document.getElementById('sumRows');
+ rows.innerHTML='';
+ a.forEach(it=>{rows.innerHTML+=`<div class="row"><span>${it.name}</span><strong>${scores[it.id]} 分</strong></div>`});
+ document.getElementById('methodSummary').textContent='評估方式　'+assessmentMethod+'　／　住院起始　'+timeField.value.replace('T',' ')+'（台灣）';
+ renderNursingSuggestions();
+ renderNursingRecordPreview();
+ const s=document.getElementById('summary');
+ s.style.display='block';
+ s.scrollIntoView({behavior:'smooth',block:'start'});
+ window.PCOC_PENDING = makePCOCDraft(max);
+ document.getElementById('assessmentIdPreview').textContent='本次 assessment_id：'+window.PCOC_PENDING.assessment_id;
+ if(typeof window.PCOC_prepareUpload==='function')window.PCOC_prepareUpload();
+}
+
+function scoreListText(items, abnormalOnly){
+ const selected=items.filter(it=>scores[it.id]!==undefined && (!abnormalOnly || Number(scores[it.id])>0));
+ if(!selected.length) return '各項均為 0 分';
+ return selected.map(it=>`${it.name.replace('家屬｜','')} ${scores[it.id]} 分`).join('、');
+}
+
+function nursingRecordText(abnormalOnly=nursingAbnormalOnly){
+ const a=activeItems();
+ if(!a.length) return '';
+ const phase=Math.max(...a.map(x=>phaseFromScore(scores[x.id],x)));
+ const triggers=a.filter(x=>phaseFromScore(scores[x.id],x)===phase).map(x=>x.name.replace('家屬｜',''));
+ const type=status||'每日';
+ const parts=[`PCOC 症狀評估（${type}）｜`];
+ const pItems=patientItems();
+ if(assessmentMethod==='SAS'){
+   const na=document.getElementById('sasNaReason').value.trim();
+   parts.push(`SAS：${scoreListText(pItems,abnormalOnly)}。`);
+   if(na) parts.push(`SAS 不適用原因：${na}。`);
+ }else{
+   parts.push(`客觀評估：${scoreListText(pItems,abnormalOnly)}。`);
+ }
+ if(includeFamily){
+   parts.push(`社會／心理／靈性評估：${scoreListText(familyItems(),abnormalOnly)}。`);
+ }
+ parts.push(`單項最高對應 Phase ${phase}，觸發項目：${triggers.join('、')}。`);
+ const probs=selectedPlan('problem'), measures=selectedPlan('measure');
+ if(probs.length) parts.push(`護理問題：${probs.join('、')}。`);
+ if(measures.length) parts.push(`護理措施：${measures.join('；')}。`);
+ return parts.join('');
+}
+
+function renderNursingRecordPreview(){
+ const ta=document.getElementById('nursingRecordPreview');
+ if(!ta) return;
+ ta.value=nursingRecordText(nursingAbnormalOnly);
+ const btn=document.getElementById('recordAbnormalOnly');
+ const hint=document.getElementById('recordModeHint');
+ btn.classList.toggle('on',nursingAbnormalOnly);
+ btn.textContent=nursingAbnormalOnly?'只顯示異常項目':'顯示全部項目';
+ hint.textContent=nursingAbnormalOnly?'目前僅列出分數 > 0 的項目。':'目前列出所有已完成評估項目（含 0 分）。';
+}
+
+function summaryText(){
+ const d=document.getElementById('date').value||'未填日期',
+       
+       dx=document.getElementById('dx').value.trim();
+ const a=activeItems();
+ const phase=Math.max(...a.map(x=>phaseFromScore(scores[x.id],x)));
+ const mode=assessmentMethod;
+ return `${d} ${status||'每日'}｜${mode} Phase ${phase}${dx?'｜Dx: '+dx:''}\n`+
+   a.map(it=>`${it.name.replace('家屬｜','')}: ${scores[it.id]}`).join('；')+
+   '。\nPhase 依單項最高分判定，不計算總分。';
+}
+
+async function copyTextRobust(text, successMessage){
+ try{
+   if(navigator.clipboard && window.isSecureContext){
+     await navigator.clipboard.writeText(text);
+   }else{
+     const ta=document.createElement('textarea');
+     ta.value=text;
+     ta.setAttribute('readonly','');
+     ta.style.position='fixed';
+     ta.style.opacity='0';
+     document.body.appendChild(ta);
+     ta.select();
+     const ok=document.execCommand('copy');
+     ta.remove();
+     if(!ok) throw new Error('copy failed');
+   }
+   alert(successMessage);
+ }catch(e){
+   prompt('自動複製未成功，請手動複製以下內容：',text);
+ }
+}
+
+function copyNursingRecord(){
+ const ta=document.getElementById('nursingRecordPreview');
+ const text=(ta?.value||'').trim();
+ if(!text){alert('目前沒有可複製的護理紀錄內容');return}
+ copyTextRobust(text,'已複製護理紀錄草稿，請貼入 HIS 後再次確認內容。');
+}
+
+function copySummary(){
+ copyTextRobust(summaryText(),'已複製交班摘要');
+}
+
+function eligibilitySnapshot(){const checked=[...document.querySelectorAll('#eligibilityStatic input[data-eg]:checked')];const heart=checked.filter(x=>x.dataset.eg==='0').length;const other=checked.some(x=>x.dataset.eg!=='0');return {qualified:heart>=2||other,heart_count:heart,criteria:document.getElementById('noneStatic').checked?'以上皆不符合':checked.map(x=>x.parentElement.querySelector('span').textContent.trim()).join('｜')}}
+function makePCOCDraft(phase){
+ const a=activeItems(),elig=eligibilitySnapshot();
+ const phased=a.map(it=>({id:it.id,name:it.name,raw:scores[it.id],p:phaseFromScore(scores[it.id],it)}));
+ const maxp=Math.max(...phased.map(x=>x.p));
+ const triggers=phased.filter(x=>x.p===maxp).map(x=>x.id).join('|');
+ const rawScoreFields=['sleep','appetite','nausea','gi_sas','dyspnea','fatigue','pain_sas','pain','gi','edema','oral','body','turn','accept','prep','grief'];
+ const r={
+  // 一筆評估一個 UUID；同一次預覽修改時沿用，按「清除」才產生下一個。禁止弱亂數 fallback。
+  assessment_id:(currentAssessmentId ||= crypto.randomUUID()),
+  ...window.PCOC_VISIT.fields(),
+  record_id:(window.PCOC_AUTH_ACCOUNT?.username || '').trim().toLowerCase(),
+  saved_at:window.PCOC_TIME.now(),app_version:'2.0.1',data_schema_version:7,date:date.value||'',
+  case_id:caseId.value.trim(),patient_link_mode:patientLinkMode,
+  assessor_ref:(window.PCOC_AUTH_ACCOUNT?.localAccountId || window.PCOC_AUTH_ACCOUNT?.username || ''),encounter_id:window.PCOC_TIME.fromInput(document.getElementById('encounterDateTime').value),
+  diagnosis:dx.value.trim(),unit:document.getElementById('unit').value,shift:document.getElementById('shift').value,
+  assessment_type:status||'每日',consciousness:assessmentMethod,phase:phase,highest_item_score:'',trigger_items:triggers,
+  care_priority:PHASE_CARE[phase]||'',nursing_problems:selectedPlan('problem').join('|'),nursing_measures_confirmed:selectedPlan('measure').join('|'),
+  include_family:includeFamily?1:0,eligibility:elig.qualified?1:0,eligibility_criteria:elig.criteria,
+  sas_na_reason:(assessmentMethod==='SAS'?document.getElementById('sasNaReason').value.trim():'')
+ };
+ // 先建立所有 raw score 欄位；未評估欄位保持空白，不可寫成 0。
+ rawScoreFields.forEach(k=>r[k]='');
+ // 直接由 scores snapshot 寫入，避免只存 Phase 而遺失各單項分數。
+ a.forEach(it=>{if(scores[it.id]!==undefined && scores[it.id]!==null) r[it.id]=Number(scores[it.id]);});
+ const triggerRaws=phased.filter(x=>x.p===maxp).map(x=>Number(x.raw)); r.highest_item_score=[...new Set(triggerRaws)].join('|');
+ const relevant=(assessmentMethod==='SAS'?['sleep','appetite','nausea','gi_sas','dyspnea','fatigue','pain_sas']:['pain','gi','edema','oral','body','turn']); const missing=relevant.filter(k=>r[k]===''); if(missing.length){throw new Error('評分欄位缺失：'+missing.join(', '))} return r;
+}
+function syncCurrentPlanToStoredRecord(){
+ if(!window.PCOC_PENDING || window.PCOC_UPLOAD_COMPLETE)return;
+ window.PCOC_PENDING.nursing_problems=selectedPlan('problem').join('|');
+ window.PCOC_PENDING.nursing_measures_confirmed=selectedPlan('measure').join('|');
+ if(typeof window.PCOC_markEdited==='function')window.PCOC_markEdited();
+}
+let patientLinkMode='manual';
+function resetAll(skipPrompt=false){
+ if(window.PCOC_UPLOAD_UNCERTAIN){alert('儲存結果尚未確認，請先在 示範清單 依 assessment_id 查核。為避免重複寫入，本頁暫不允許清除本筆。');return;}
+ if(skipPrompt!==true && !confirm('清除本次評估？若尚未儲存，草稿將無法恢復。'))return;
+ window.PCOC_PENDING=null;window.PCOC_UPLOAD_COMPLETE=false;window.PCOC_UPLOAD_UNCERTAIN=false;
+ window.PCOC_resetUpload?.();
+ Object.keys(scores).forEach(k=>delete scores[k]);
+ document.querySelectorAll('#editor input,#editor select').forEach(el=>el.disabled=false);
+ document.getElementById('finish').disabled=false;
+ document.getElementById('date').value=window.PCOC_TIME.today();
+ document.getElementById('methodSummary').textContent='';
+ document.querySelectorAll('.method-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+ ['caseId','encounterDateTime','dx','sasNaReason'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+ ['unit','shift'].forEach(id=>document.getElementById(id).selectedIndex=0);
+ document.querySelectorAll('#eligibilityStatic input[type="checkbox"]').forEach(el=>el.checked=false);
+ document.getElementById('eligibilityTitle').textContent='尚未判定收案資格';
+ document.getElementById('eligibilityHint').textContent='請點選符合的條件；若皆不符合則不收案。';
+ document.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));
+ document.getElementById('summary').style.display='none';
+ document.getElementById('nursingRecordPreview').value='';
+ document.getElementById('problemSuggestions').innerHTML='';
+ document.getElementById('measureSuggestions').innerHTML='';
+ currentAssessmentId=null;document.getElementById('assessmentIdPreview').textContent='本次 assessment_id：完成評估預覽後產生';patientLinkMode='manual';nursingAbnormalOnly=true;
+ status='每日';document.querySelectorAll('.chip[data-status]').forEach(x=>x.classList.toggle('on',x.dataset.status==='每日'));
+ assessmentMethod=null;document.getElementById('sasBtn').classList.remove('on');document.getElementById('objectiveBtn').classList.remove('on');
+ document.getElementById('modeNote').textContent='尚未選擇評估方式。';
+ document.getElementById('sasNaCard').style.display='none';
+ includeFamily=true;document.getElementById('familyOn').classList.add('on');document.getElementById('familyOff').classList.remove('on');
+ document.getElementById('sumRows').replaceChildren();
+ render();updateProgress();window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.chip[data-status]').forEach(b=>b.onclick=()=>{
+  if(window.PCOC_UPLOAD_COMPLETE||window.PCOC_UPLOAD_UNCERTAIN){alert('此筆已儲存或送出結果未確認，不可變更評估類型；需先依 assessment_id 核對。');return;}
+  const next=b.dataset.status||'每日';
+  if(status===next)return;
+  status=next;
+  document.querySelectorAll('.chip[data-status]').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('summary').style.display='none';
+  window.PCOC_PENDING=null;
+  window.PCOC_invalidateDraft?.();
+});
+document.getElementById('familyOn').onclick=()=>{includeFamily=true;document.getElementById('familyOn').classList.add('on');document.getElementById('familyOff').classList.remove('on');render();updateProgress()};document.getElementById('familyOff').onclick=()=>{includeFamily=false;familyItems().forEach(x=>delete scores[x.id]);document.getElementById('familyOff').classList.add('on');document.getElementById('familyOn').classList.remove('on');render();updateProgress()};
+function chooseMethod(next){
+ if(next===assessmentMethod)return;
+ assessmentMethod=next;
+ Object.keys(scores).forEach(k=>delete scores[k]);
+ const sas=next==='SAS';
+ for(const [id,selected] of [['sasBtn',sas],['objectiveBtn',!sas]]){
+   const button=document.getElementById(id);
+   button.classList.toggle('on',selected);
+   button.setAttribute('aria-pressed',String(selected));
+ }
+ document.getElementById('modeNote').textContent=sas?'SAS 0–10 分，依單項最高分換算 Phase。':'客觀評估 0–3 分，單項最高分即 Phase。';
+ document.getElementById('sasNaCard').style.display=sas?'block':'none';
+ document.getElementById('sasNaReason').value='';
+ render();
+}
+document.getElementById('sasBtn').onclick=()=>chooseMethod('SAS');
+document.getElementById('objectiveBtn').onclick=()=>chooseMethod('客觀評估');
+document.getElementById('finish').onclick=finish;
+document.getElementById('recordAbnormalOnly').onclick=()=>{nursingAbnormalOnly=!nursingAbnormalOnly;renderNursingRecordPreview()};
+document.getElementById('copyNursingRecord').onclick=copyNursingRecord;
+document.getElementById('copyHandoff').onclick=copySummary;
+document.getElementById('date').value=window.PCOC_TIME.today();render();
+</script>
+</div>
+<script>// 公開識別碼，不是 Client Secret。部署前請資訊室確認 Client ID 是否為核准用於 PCOC 的最新 App。
+// 重要：請勿在本檔案放入 Client Secret、密碼、Access Token 或病人資料。
+window.PCOC_CONFIG = Object.freeze({
+
+
+
+
+
+
+  // schema 7 遷移前必須先讓 示範清單 record_id 可重複、assessment_id 唯一
+  fieldMappingVerified: true, // 新欄位確認後才改 true
+  recordIdNonUniqueVerified: true, // 已於 示範清單 將 record_id「強制唯一值」改為否，才改 true
+  assessmentIdUniqueVerified: true, // assessment_id 文字欄且強制唯一值為是，才改 true
+  encounterIdDateTimeVerified: true, // encounter_id 目前是含時間的 DateTime，核對儲存成功後才改 true
+  includeTitle: true, // Title = case_id（人工編號允許重複評估）
+  fieldMap: {
+    visit_key:'visit_key', bed_no:'bed_no', shift_key:'shift_key', // 左邊是本網頁輸出欄位，右邊填 示範清單 真正 Internal Name
+    assessment_id: 'assessment_id', record_id: 'record_id', saved_at: 'saved_at', app_version: 'app_version',
+    data_schema_version: 'data_schema_version', date: 'date', case_id: 'case_id',
+    patient_link_mode: 'patient_link_mode', assessor_ref: 'assessor_ref',
+    encounter_id: 'encounter_id', diagnosis: 'diagnosis', unit: 'unit',
+    shift: 'shift', assessment_type: 'assessment_type', consciousness: 'consciousness',
+    phase: 'phase', highest_item_score: 'highest_item_score', trigger_items: 'trigger_items',
+    care_priority: 'care_priority', nursing_problems: 'nursing_problems',
+    nursing_measures_confirmed: 'nursing_measures_confirmed', include_family: 'include_family',
+    eligibility: 'eligibility', eligibility_criteria: 'eligibility_criteria',
+    sas_na_reason: 'sas_na_reason', sleep: 'sleep', appetite: 'appetite',
+    nausea: 'nausea', gi_sas: 'gi_sas', dyspnea: 'dyspnea', fatigue: 'fatigue',
+    pain_sas: 'pain_sas', pain: 'pain', gi: 'gi', edema: 'edema', oral: 'oral',
+    body: 'body', turn: 'turn', accept: 'accept', prep: 'prep', grief: 'grief'
+  },
+  // 目前 encounter_id = DateTime（入院起始時間）；admitted_at 尚不存在，不得送出。
+  dateTimeFields: ['encounter_id', 'saved_at'],
+  // 當 示範清單 欄位型態與上述建議不同時，需資訊端一起調整 serializer。
+  numberFields: ['data_schema_version','phase','include_family','eligibility','sleep','appetite','nausea','gi_sas','dyspnea','fatigue','pain_sas','pain','gi','edema','oral','body','turn','accept','prep','grief'],
+  // 由清單管理者填寫，應用程式未設定時不讀寫資料。
+  activeListId: '',
+  wardVerified: false,
+  // 實際部署的完整首頁，含尾端斜線。另核對 redirectUri。
+  approvedHome: ''
+});
+</script>
+<script>(()=>{const beds=Array.from({length:21},(_,i)=>i+1).filter(n=>n!==4&&n!==14);
+const shifts=['大夜','白班','小夜'];
+const kinds=['每日','惡化班','死亡班'];
+const hours=['00:00–08:00','08:00–16:00','16:00–24:00'];
+const step=8*3600000;
+const slot=ms=>Math.floor(ms/step)+1;
+function describe(k){
+  const day=new Date(k*step).toISOString().slice(0,10);
+  return {day,shift:shifts[k%3],hours:hours[k%3],key:day+'-'+k%3};
+}
+function period(key){
+  if(!/^\d{4}-\d\d-\d\d-[012]$/.test(key))throw new Error('班別資料無效');
+  const n=Date.parse(key.slice(0,10)+'T00:00Z')/step+Number(key.slice(-1));
+  if(!Number.isSafeInteger(n)||describe(n).key!==key)throw new Error('日期無效');
+  return n;
+}
+function mrn(value){
+  const id=String(value??'').trim();
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9-]{0,31}$/.test(id))throw new Error('請輸入 1–32 碼病歷號，使用半形英數字或連字號。');
+  return id;
+}
+function summary(start,records,k){
+  const since=slot(Date.parse(start));
+  if(!Number.isFinite(since)||since>k)throw new Error('收案日期異常');
+  const seen=new Set();
+  const ordered=records.map(r=>{
+    const n=period(r.shift_key);
+    if(!kinds.includes(r.assessment_type)||n<since||n>k||!Number.isFinite(Date.parse(r.saved_at))||
+      !['0','1','2','3'].includes(String(r.phase))||!['SAS','客觀評估'].includes(r.consciousness))throw new Error('紀錄不完整');
+    seen.add(n);
+    return {...r,n};
+  }).sort((a,b)=>b.n-a.n||Date.parse(b.saved_at)-Date.parse(a.saved_at)||Number(b.id)-Number(a.id));
+  const done=seen.has(k);
+  return {ordered,done,latest:ordered[0],since,seen,missing:k-since-seen.size+Number(done)};
+}
+function validateBeds(rows){
+  const numbers=new Set(),keys=new Set();
+  for(const r of rows){
+    if(!beds.includes(Number(r.bed_key))||numbers.has(Number(r.bed_key))||keys.has(r.visit_key)||!/^\d+$/.test(r.id)||
+       !/^[0-9a-f-]{36}$/i.test(r.visit_key)||r.state_code!=='ACTIVE'||!Number.isFinite(Date.parse(r.started_at)))throw new Error('床位資料不一致，請聯絡管理者。');
+    numbers.add(Number(r.bed_key));keys.add(r.visit_key);
+  }
+  return rows;
+}
+
+class LookupError extends Error {}
+
+const invalid=()=>{throw new LookupError('收案資料與表單不一致，請核對清單。')};
+const noneLabel='以上皆不符合';
+function decodeCriteria(first, options){
+  if(![0,1,'0','1'].includes(first.eligible)||typeof first.criteria!=='string')invalid();
+  const value=first.criteria.trim();
+  // In older records an empty value may also mean nobody assessed eligibility.
+  if(!value)throw new LookupError('首筆沒有記錄收案條件，無法判斷是否曾勾選「以上皆不符合」。請先核對原紀錄。');
+  const none=value===noneLabel;
+  const labels=none?[]:value.split('｜').map(v=>v.trim());
+  const selected=options.filter(o=>labels.includes(o.label));
+  if(selected.length!==labels.length || new Set(labels).size!==labels.length)invalid();
+  const qualified=selected.filter(o=>o.heart).length>=2 || selected.some(o=>!o.heart);
+  if(Number(first.eligible)!==Number(qualified))invalid();
+  return {none,selected,qualified};
+}
+
+
+
+function eligibilityForm(){
+  const el=id=>document.getElementById(id),time=el('encounterDateTime');
+  const controls=el('eligibilityStatic'), none=el('noneStatic');
+  const options=[...controls.querySelectorAll('[data-eg]')].map(box=>({
+    box, heart:box.dataset.eg==='0', label:box.parentElement.querySelector('span').textContent.trim()
+  }));
+  let baseline="";
+  function showEligibility(){
+    const snapshot=window.eligibilitySnapshot();
+    const title=el('eligibilityTitle'),hint=el('eligibilityHint');
+    title.style.color=snapshot.qualified?'var(--accent)':none.checked?'var(--danger)':'var(--warn)';
+    if(none.checked){
+      title.textContent='不符合收案條件';
+      hint.textContent='目前八大條件皆不符合。';
+    }else if(snapshot.qualified){
+      title.textContent='✓ 符合收案條件';
+      hint.textContent=snapshot.heart_count>=2?'心衰竭條件已符合至少 2 項。':'第（二）至（八）項已有符合條件。';
+    }else{
+      title.textContent=snapshot.heart_count?'尚未符合收案條件':'尚未判定收案資格';
+      hint.textContent=snapshot.heart_count?'心衰竭需至少 2 項，或確認第（二）至（八）項。':'請點選符合的條件，若皆不符合請勾選「以上皆不符合」。';
+    }
+  }
+  function setFields(editable, profile=null){
+    time.disabled=!editable;
+    time.hidden=!!profile;
+    el('fixedTime').hidden=!profile;
+    el('fixedTime').textContent=profile?profile.local.replace('T','　'):'';
+    time.value=profile?.local||'';
+    time.min='';
+    none.disabled=!editable;
+    none.checked=false;
+    for(const {box} of options){box.checked=false;box.disabled=!editable}
+    controls.querySelectorAll('details').forEach(d=>d.open=false);
+    el('criteriaNote').hidden=true;
+    el('criteriaNote').textContent='';
+    controls.hidden=!!profile;
+    if(profile){
+      const data=decodeCriteria(profile,options);
+      none.checked=data.none;
+      data.selected.forEach(({box})=>box.checked=true);
+      baseline=window.eligibilitySnapshot().criteria;
+      el('criteriaNote').textContent='沿用首次收案條件（已鎖定）\n'+baseline.split('｜').map(t=>'• '+t).join('\n');
+      el('criteriaNote').hidden=false;
+    }
+    showEligibility();
+  }
+
+  controls.addEventListener('change',e=>{
+    if(e.target===none){
+      if(none.checked)options.forEach(({box})=>box.checked=false);
+    }else none.checked=false;
+    showEligibility();
+  });
+  return {setFields,baseline:()=>baseline};
+}
+
+
+
+
+const el=id=>document.getElementById(id);
+const now=()=>slot(Date.now());
+const taiwan=window.PCOC_TIME;
+const fail=msg=>{throw new LookupError(msg)};
+const msg=e=>e instanceof LookupError ? e.message:'資料無法核對，請重新整理或聯絡管理者。';
+function note(id,txt=''){
+  el(id).textContent=txt;el(id).hidden=!txt;
+}
+function displayTime(s){return taiwan.display(s).slice(0,16)}
+function checkMrn(id){
+  try{return mrn(id)}catch(e){fail(e.message)}
+}
+function match(r,a){
+  if(!r||!a||a.state_code!=='ACTIVE'||a.visit_key!==r.visit_key||a.bed_key!==r.bed_key||String(a.id)!==String(r.id)||r.tag&&a.tag!==r.tag)
+    fail('床位、住院或收案資料已變更。請返回看板重新查詢。');
+}
+function setupVisits(store,token,available){
+  const criteria=eligibilityForm(),dialog=el('details'),editor=el('editor'),board=el('board');
+  let list=[],filter='all',busy=false,selected=null,bed=null,k=now(),opened=0,closed=false;
+  function renderClock(){
+    const d=describe(k);
+    el('clock').innerHTML='評估日期 '+d.day+'（台灣時間）<strong>'+d.shift+'</strong> '+d.hours;
+  }
+  function dayMarkers(s){
+    if(!s)return '';
+    return '<div class="marks">'+['大','白','小'].map((label,index)=>{
+      const n=k-k%3+index;
+      const state=n<s.since?'未收案':n>k?'尚未開始':s.seen.has(n)?'已完成':n===k?'待評估':'缺評';
+      const icon={'未收案':'–','尚未開始':'·','已完成':'✓','待評估':'○','缺評':'!' }[state];
+      return '<span data-state="'+state+'" title="'+describe(n).shift+' '+state+'" aria-label="'+describe(n).shift+' '+state+'">'+label+icon+'</span>';
+    }).join('')+'</div>';
+  }
+  function render(){
+    renderClock();
+    const done=list.filter(r=>r.stats.done).length, due=list.length-done;
+    const skipped=list.reduce((a,r)=>a+r.stats.missing,0);
+    const percent=list.length?Math.round(100*done/list.length):null;
+    el('metrics').innerHTML=[['all','全部床位',beds.length],['active','追蹤中',list.length],['due','本班未完成',due],['done','本班已完成',done]]
+      .map(([value,name,n])=>'<button data-filter="'+value+'" aria-pressed="'+(filter===value)+'">'+name+'<strong>'+n+'</strong></button>').join('');
+    el('tabs').innerHTML='<span>本班完成率 '+(percent===null?'—':percent+'%')+'</span>'+
+      [['missing','歷史缺評 '+skipped+' 班'],['free','未收案 '+(beds.length-list.length)+' 床']].map(([value,name])=>'<button data-filter="'+value+'" aria-pressed="'+(filter===value)+'">'+name+'</button>').join('');
+    const visible=beds.map(b=>{
+      const r=list.find(x=>Number(x.bed_key)===b),s=r?.stats;
+      const status=!s?'free':s.done?'done':'due';
+      if(filter!=='all' && filter!==status && !(filter==='active' && s) && !(filter==='missing' && s?.missing))return '';
+      const text=!s?'尚未追蹤':s.done?'✓ 本班已完成':'● 本班未評估';
+      const detail=!s?'':s.done?'Phase '+s.latest.phase:'追蹤中';
+      return '<article class="bed '+status+'" data-bed="'+b+'"><div class="bed-top"><h3>'+b+' 床</h3>'+
+      (s?'<button class="manage" aria-label="'+b+' 床管理、紀錄、轉床或結案" data-act="manage">管理</button>':'<span>未收案</span>')+'</div>'+
+      '<div class="state">'+text+'</div><div class="last">'+detail+'</div>'+
+      (s?.missing?'<span class="miss">歷史缺評 '+s.missing+' 班</span>':'')+
+      '<button class="work" data-act="'+(s?.done?'manage':'open')+'">'+(!s?'＋ 收案':s.done?'查看紀錄':'立即評估')+'</button></article>';
+    }).join('');
+    el('beds').innerHTML=visible||'<p class="empty">目前沒有符合條件的床位。</p>';
+  }
+  async function run(fn,area='notice'){
+    if(busy||closed||!available())return;
+    busy=true;
+    note(area);
+    const locked=[board,editor,el('dialogBody'),el('dismiss'),el('logoutBtn')];
+    locked.forEach(box=>box.inert=true);
+    document.body.classList.add('loading');
+    try{await fn()}catch(e){
+      const target=dialog.open?'dialogError':!editor.hidden?'formNote':'notice';
+      note(target,msg(e));el(target).scrollIntoView({block:'center'});
+    }finally{
+      locked.forEach(box=>box.inert=false);
+      document.body.classList.remove('loading');busy=false;
+    }
+  }
+  async function refresh(){
+    k=now();renderClock();
+    list=[];
+    for(const name of ['metrics','tabs','beds','updated'])el(name).replaceChildren();
+    el('updated').textContent='更新中…';
+    const t=await token();
+    if(!t)fail('請重新登入');
+    try{
+      const rows=await store.list(t);
+      let i=0;
+      async function worker(){
+        while(i<rows.length){
+          const row=rows[i++];
+          row.stats=summary(row.started_at,await store.records(row.visit_key,t),k);
+        }
+      }
+      await Promise.all(Array.from({length:Math.min(3,rows.length)},worker));
+      if(closed)return;
+      if(now()!==k)return refresh();
+      list=rows;render();
+      el('updated').textContent='更新 '+taiwan.now().slice(11,16);
+    }catch(e){
+      list=[];
+      el('beds').replaceChildren();el('metrics').replaceChildren();el('tabs').replaceChildren();
+      el('updated').textContent='同步失敗，床位暫不顯示';
+      throw e;
+    }
+  }
+  function clearForm(){
+    window.resetAll(true);criteria.setFields(true);
+    el('fixedTime').textContent='';el('caseId').readOnly=false;
+    el('caseSource').textContent='';el('formTitle').textContent='';
+    el('return').textContent='返回看板';
+    el('spUploadState').textContent='';
+    note('formNote');
+    selected=null;bed=null;
+  }
+  async function back(){
+    if(window.PCOC_UPLOAD_UNCERTAIN)fail('送出狀態不明，請先依 assessment_id 核對，勿重送。');
+    dialog.close();el('dialogBody').replaceChildren();
+    clearForm();editor.hidden=true;board.hidden=false;
+    window.scrollTo(0,0);await refresh();
+  }
+  function home(){return run(back)}
+  function form(b,r){
+    clearForm();
+    bed=b;selected=r;opened=now();
+    const d=describe(opened);
+    el('unit').value='5CI';el('date').value=d.day;el('shift').value=d.shift;
+    for(const id of ['date','unit','shift'])el(id).disabled=true;
+    el('visitBody').disabled=false;
+    el('enroll').hidden=!!r;el('lookup').hidden=!!r;
+    for(const id of ['assessmentCard','measureBody','methodCard','finish'])el(id).hidden=!r;
+    if(r){
+      const admission=taiwan.toInput(r.encounter_id);
+      criteria.setFields(false,{criteria:r.eligibility_criteria,eligible:1,local:admission});
+      el('caseId').value=checkMrn(r.active_key);el('caseId').readOnly=true;
+      el('caseSource').textContent='已帶入本次住院資料，請核對病歷號、床號與入院時間。';
+    }else{
+      el('caseSource').textContent='保留開頭的 0。查詢可確認是否已在 5CI 收案。';
+    }
+    el('formTitle').textContent='5CI　'+b+' 床　'+(r?d.shift+'評估':'新增收案');
+    dialog.close();el('dialogBody').replaceChildren();
+    board.hidden=true;editor.hidden=false;window.scrollTo(0,0);
+  }
+  async function open(r){
+    const t=await token(),a=await store.detail(r.id,t);match(r,a);
+    form(Number(a.bed_key),a);
+  }
+  async function duplicate(id,t){
+    const a=await store.find(id,t);
+    if(!a)return false;
+    if(confirm('此病歷號已在 '+Number(a.bed_key)+' 床收案。是否放棄目前的輸入，開啟該床評估？'))await open(a);
+    else note('formNote','此病歷號已有收案資料，請核對是否需要轉床。');
+    return true;
+  }
+  async function enroll(){
+    const id=checkMrn(el('caseId').value);
+    let admission;
+    try{admission=taiwan.fromInput(el('encounterDateTime').value)}catch{fail('請填寫完整的住院起始日期與時間。')}
+    if(Date.parse(admission)>Date.now())fail('住院起始時間不可晚於現在。');
+    const snapshot=window.eligibilitySnapshot();
+    if(!snapshot.qualified)fail('尚未符合收案條件，無法建立收案資料。');
+    const t=await token();
+    if(await duplicate(id,t))return;
+    if(!confirm('請核對 5CI '+bed+' 床、病歷號 '+id+'、入院 '+displayTime(admission)+'。確認收案並開始本班評估？'))return;
+    const data={Title:id,active_key:id,bed_key:String(bed),visit_key:crypto.randomUUID(),
+      state_code:'ACTIVE',encounter_id:admission,started_at:taiwan.now(),eligibility_criteria:snapshot.criteria};
+    const item=await store.create(data,t);
+    try{await open({...data,id:item})}catch{fail('已建立收案。請返回看板更新後開啟，勿重複收案。')}
+  }
+  function manage(r){
+    const b=Number(r.bed_key),s=r.stats;
+    el('dialogTitle').textContent='5CI　'+b+' 床';
+    const free=beds.filter(n=>!list.some(x=>Number(x.bed_key)===n));
+    el('dialogBody').innerHTML='<div id="dialogError" role="alert" hidden></div><p class="muted">收案 '+displayTime(r.started_at)+'　·　缺評 '+s.missing+' 班</p>'+dayMarkers(s)+
+      '<button class="btn primary wide" id="extra">'+(s.done?'再新增一筆評估':'立即評估')+'</button>'+
+      '<h3>本次收案紀錄</h3><div class="records"></div>'+
+      '<h3>床位管理</h3><div class="pair"><select aria-label="轉入床位" id="destination"><option value="">轉入床位</option>'+
+      free.map(n=>'<option value="'+n+'">'+n+' 床</option>').join('')+'</select><button class="outline" id="transfer">轉床</button></div>'+
+      '<div class="pair"><select id="reason" aria-label="結案原因"><option value="">結案原因</option><option>出院</option><option>死亡</option><option>轉出病房</option><option>其他</option></select><button id="closeCase" class="outline">結案</button></div>';
+    const records=dialog.querySelector('.records');
+    if(s.missing){
+      const hint=document.createElement('details'),summary=document.createElement('summary');
+      summary.textContent='查看缺評班別（'+s.missing+'）';
+      hint.appendChild(summary);
+      hint.ontoggle=()=>{
+        if(!hint.open||hint.children.length>1)return;
+        for(let n=k-1;n>=s.since;n--){
+          if(s.seen.has(n))continue;
+          const l=document.createElement('div'),d=describe(n);
+          l.textContent=d.day+'　'+d.shift+'　'+d.hours;hint.appendChild(l);
+        }
+      };
+      records.appendChild(hint);
+    }
+    if(!s.ordered.length)records.append('尚無評估紀錄。');
+    for(const item of s.ordered){
+      const line=document.createElement('div'),d=describe(item.n);
+      line.textContent=d.day+' '+d.shift+' · '+(item.assessment_type==='每日'?'例行':item.assessment_type)+' · '+item.consciousness+' · Phase '+item.phase+' · '+item.bed_no+' 床';
+      records.appendChild(line);
+    }
+    el('extra').onclick=()=>run(()=>open(r),'dialogError');
+    async function change(move){
+      const value=el(move?'destination':'reason').value;
+      if(!value||move&&!free.includes(Number(value)))fail(move?'請選擇可轉入的床位。':'請選擇結案原因。');
+      const t=await token(),a=await store.detail(r.id,t);
+      match(r,a);
+      const prompt=move?'轉至 '+value+' 床，保留本班評估與歷史紀錄':'以「'+value+'」結案並釋放床位，保留歷史紀錄';
+      if(!confirm('5CI '+b+' 床，入院 '+displayTime(a.encounter_id)+'。確認'+prompt+'？'))return;
+      const archive='CLOSED-'+r.visit_key;
+      await store.change(a,move?{bed_key:value}:{bed_key:'CLOSED-'+b+'-'+r.visit_key,active_key:archive,state_code:'CLOSED',closed_at:taiwan.now(),close_reason:value},t);
+      dialog.close();el('dialogBody').replaceChildren();filter='all';await refresh();
+    }
+    el('transfer').onclick=()=>run(()=>change(true),'dialogError');
+    el('closeCase').onclick=()=>run(()=>change(false),'dialogError');
+    dialog.showModal();
+  }
+  el('refresh').onclick=()=>run(refresh);
+  board.addEventListener('click',e=>{
+    const choice=e.target.closest('[data-filter]');
+    if(!choice||busy||!el('metrics').childElementCount)return;
+    filter=choice.dataset.filter;render();
+    if(choice.closest('#metrics'))el('metrics').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  });
+  el('archive').onclick=()=>run(async()=>{
+    const items=await store.closed(await token());
+    if(closed)return;
+    items.sort((a,b)=>Date.parse(b.closed_at)-Date.parse(a.closed_at)||Number(b.id)-Number(a.id));
+    el('dialogTitle').textContent='已結案紀錄（'+items.length+'）';
+    el('dialogBody').innerHTML='<div id="dialogError" role="alert" hidden></div><p class="muted">5CI · 依結案時間排序，僅供查閱</p><div class="archives"></div>';
+    const container=dialog.querySelector('.archives');
+    if(!items.length)container.textContent='目前沒有已結案紀錄。';
+    for(const row of items){
+      const group=document.createElement('details'),title=document.createElement('summary'),box=document.createElement('div');
+      const b=Number(row.bed_key?.split('-')[1]);
+      title.textContent=(beds.includes(b)?b+' 床 · ':'')+displayTime(row.closed_at)+' · '+row.close_reason;
+      group.append(title,box);container.append(group);
+      group.ontoggle=()=>{
+        if(!group.open||box.childElementCount||!dialog.open)return;
+        run(async()=>{
+          const data=await store.records(row.visit_key,await token());
+          const s=summary(row.started_at,data,slot(Date.parse(row.closed_at)));
+          const intro=document.createElement('p');
+          intro.textContent='收案 '+displayTime(row.started_at)+' · 共 '+s.ordered.length+' 筆評估';
+          box.append(intro);
+          for(const item of s.ordered){
+            const l=document.createElement('div'),d=describe(item.n);
+            l.textContent=d.day+' '+d.shift+' · '+item.bed_no+' 床 · '+(item.assessment_type==='每日'?'例行':item.assessment_type)+' · '+item.consciousness+' · Phase '+item.phase;
+            box.append(l);
+          }
+        },'dialogError');
+      };
+    }
+    dialog.showModal();
+  });
+  el('beds').onclick=e=>{
+    const action=e.target.closest('[data-act]')?.dataset.act;
+    if(!action)return;
+    const b=Number(e.target.closest('[data-bed]').dataset.bed);
+    const r=list.find(x=>Number(x.bed_key)===b);
+    run(async()=>{
+      if(now()!==k){await refresh();return}
+      if(!r)form(b,null);else if(action==='manage')manage(r);else await open(r);
+    });
+  };
+  dialog.oncancel=e=>{if(busy)e.preventDefault()};
+  el('dismiss').onclick=()=>dialog.close();
+  el('return').onclick=()=>{
+    if(!window.PCOC_UPLOAD_COMPLETE&&!confirm('返回看板並放棄未儲存的表單？已收案資料仍保留。'))return;
+    filter='all';home();
+  };
+  el('reset').onclick=()=>{if(confirm('清除本次尚未儲存的輸入？已收案資料仍保留。'))form(bed,selected)};
+  el('lookup').onclick=()=>run(async()=>{
+    const id=checkMrn(el('caseId').value);
+    if(!await duplicate(id,await token()))el('caseSource').textContent='5CI 未查到此病歷號的收案資料，請再次核對。';
+  },'formNote');
+  el('caseId').onkeydown=e=>{if(e.key==='Enter'&&!selected){e.preventDefault();el('lookup').click()}};
+  el('caseId').oninput=()=>{note('formNote');el('caseSource').textContent=''};
+  el('enroll').onclick=()=>run(enroll,'formNote');
+  function validate(){
+    if(!selected||selected.active_key!==el('caseId').value||Number(selected.bed_key)!==bed)return '請核對病歷號與床位。';
+    if(opened!==now())return '已換班，請返回看板後重新確認本班評估。';
+    const d=describe(opened);
+    if(el('date').value!==d.day||el('shift').value!==d.shift||el('unit').value!=='5CI')return '日期或班別不符。';
+    if(el('encounterDateTime').value!==taiwan.toInput(selected.encounter_id)||criteria.baseline()!==window.eligibilitySnapshot().criteria)return '住院或收案資料不一致。';
+    return '';
+  }
+  function fields(){return {visit_key:selected.visit_key,bed_no:String(bed),shift_key:describe(opened).key}}
+  async function verify(draft,t){
+    if(validate())fail(validate());
+    match(selected,await store.detail(selected.id,t));
+    if(validate()||Object.entries(fields()).some(([key,v])=>draft[key]!==v)||draft.case_id!==selected.active_key||
+      draft.eligibility_criteria!==criteria.baseline()||draft.encounter_id!==taiwan.fromInput(taiwan.toInput(selected.encounter_id)))fail('請重新核對本次評估與班別。');
+  }
+  function tick(){
+    if(!available()||busy||closed||board.hidden||dialog.open||document.hidden)return;
+    run(refresh);
+  }
+  const timer=setInterval(tick,60000);
+  const boundary=setInterval(()=>{if(now()!==k)tick()},2000);
+  document.addEventListener('visibilitychange',tick);
+  function dispose(){
+    closed=true;clearInterval(timer);clearInterval(boundary);document.removeEventListener('visibilitychange',tick);
+    list=[];selected=null;dialog.close();el('dialogBody').replaceChildren();
+    window.PCOC_UPLOAD_UNCERTAIN=false;clearForm();el('beds').replaceChildren();
+  }
+  return {home,validate,fields,verify,dispose};
+}
+
+// Offline sample data only. This adapter is never imported by the production entry.
+function memoryStore(){
+ const master=[],log=[];
+ const fmt=ms=>new Date(ms).toISOString();
+ function seed(){
+ if(master.length&&!confirm('載入範例將取代本頁的模擬紀錄，確定繼續？'))return false;
+ master.length=log.length=0;
+ const start=(slot(Date.now())-1)*28800000;
+ for(const b of [2,3,6,8,9,11,15,17,18,20]){
+   const r={id:String(b),bed_key:String(b),visit_key:crypto.randomUUID(),active_key:'000'+String(100+b),encounter_id:fmt(start-86400000*2),
+   state_code:'ACTIVE',tag:1,eligibility_criteria:'其他或罕見疾病',started_at:fmt(start-2*28800000)};
+   master.push(r);
+   for(const offset of [2,1,0]){
+     if(offset===0 && [3,6,15,20].includes(b)||offset===1&&[15,17].includes(b))continue;
+     const ms=start-offset*28800000;
+     log.push({id:String(log.length+1),visit_key:r.visit_key,bed_no:String(b),shift_key:describe(slot(ms)).key,phase:[8,18].includes(b)?1:(b%3)+1,assessment_type:'每日',consciousness:b%2?'SAS':'客觀評估',saved_at:fmt(ms)});
+   }
+ }
+ return true;
+ }
+ const active=()=>master.filter(r=>r.state_code==='ACTIVE');
+ const find=id=>active().find(r=>r.active_key.toUpperCase()===id.toUpperCase());
+ const store={
+   async list(){return active().map(({id,bed_key,visit_key,started_at,state_code})=>({id,bed_key,visit_key,started_at,state_code}))},
+   async closed(){return master.filter(r=>r.state_code==='CLOSED')},
+   async find(id){return find(id)},
+   async detail(id){return {...master.find(r=>r.id===id)}},
+   async records(key){return log.filter(r=>r.visit_key===key)},
+   async create(fields){
+     if(find(fields.active_key)||active().some(r=>r.bed_key===fields.bed_key))fail('床位或病歷號已收案。');
+     const id=String(master.length+100);master.push({...fields,id,tag:1});return id;
+   },
+   async change(a,fields){
+     const r=master.find(row=>row.id===a.id);
+     if(a.tag!==r.tag || active().some(row=>row.bed_key===fields.bed_key))fail('請重新整理。');
+     Object.assign(r,fields,{tag:r.tag+1});
+   }
+ };
+ const post=async(url,opt)=>{
+   const {fields}=JSON.parse(opt.body);
+   const id=String(log.length+1);
+   log.push({...fields,id});
+   return {ok:true,status:201,json:async()=>({id})};
+ };
+ return {store,post,seed};
+}
+const demo=memoryStore();
+
+/**
+ * PCOC V2.0.1 — Microsoft 365 delegated login + 示範清單 scoped visit lookup and append-only assessment writes.
+ * No client secret; no local PHI storage; no automatic writes upon assessment preview.
+ * 示範清單 internal names, permissions and destination must be verified by hospital IT.
+ */
+
+
+
+
+
+const cfg = window.PCOC_CONFIG || {};
+const authGate = document.getElementById('authGate');
+const loginBtn = document.getElementById('loginBtn');
+const loginMessage = document.getElementById('authMessage');
+const app = document.getElementById('pcocApp');
+const accountText = document.getElementById('signedInAccount');
+const uploadBtn = document.getElementById('spUploadBtn');
+const uploadState = document.getElementById('spUploadState');
+const review = document.getElementById('reviewConfirmed');
+const statusBadge = document.getElementById('statusBadge');
+
+let pca = null;
+let currentAccount = null;
+let isUploading = false;
+window.PCOC_PENDING = null;
+window.PCOC_UPLOAD_COMPLETE = false;
+window.PCOC_UPLOAD_UNCERTAIN = false;
+window.PCOC_AUTH_ACCOUNT = null;
+
+function showMessage(msg) { loginMessage.textContent = msg; }
+function setUploadMessage(msg, kind='normal') {
+  uploadState.textContent = msg;
+  uploadState.style.color = kind==='error'?'#a54545':kind==='success'?'#24786b':'#1f2b2a';
+  updateUploadButton();
+}
+function configurationIssues(){return []}
+function updateUploadButton() {
+  uploadBtn.disabled = !currentAccount || !window.PCOC_PENDING || !review.checked ||
+    isUploading || window.PCOC_UPLOAD_COMPLETE || window.PCOC_UPLOAD_UNCERTAIN || configurationIssues().length>0;
+}
+window.PCOC_prepareUpload = () => {
+  if (window.PCOC_UPLOAD_UNCERTAIN) {
+    review.checked=false;
+    setUploadMessage('上一筆儲存結果不明，請先依 assessment_id 查核，勿重新預覽或重送。','error');
+    return;
+  }
+  review.checked = false;
+  setUploadMessage(configurationIssues().length ?
+    '已產生本次評估預覽，但尚未儲存。\n設定未完成：'+configurationIssues().join('；') :
+    '尚未儲存。請核對護理問題／措施後勾選確認，再按正式儲存。');
+};
+window.PCOC_invalidateDraft = () => {
+  if (window.PCOC_UPLOAD_COMPLETE) return;
+  review.checked=false;
+  window.PCOC_PENDING=null;
+  setUploadMessage('本次評估內容已變更，請重新按「完成評估」產生新預覽。');
+};
+window.PCOC_markEdited = () => {
+  if (!window.PCOC_UPLOAD_COMPLETE) {
+    review.checked=false;
+    setUploadMessage('建議護理問題／措施已調整；請重新核對後再勾選確認。');
+  }
+};
+window.PCOC_resetUpload = () => {
+  protectForm();
+  review.checked=false;
+  setUploadMessage('尚未儲存：請先完成新的評估。');
+  statusBadge.textContent='預覽';
+};
+
+const visits=setupVisits(demo.store,graphToken,()=>!!currentAccount && !isUploading);
+window.PCOC_VISIT=visits;
+// Do not allow changes during a POST or to a finalized assessment.
+function protectForm() {
+  const locked=isUploading || window.PCOC_UPLOAD_COMPLETE || window.PCOC_UPLOAD_UNCERTAIN;
+  document.getElementById('return').disabled=isUploading;
+  document.getElementById('reset').disabled=locked;
+  document.getElementById('logoutBtn').disabled=isUploading;
+  document.getElementById('finish').disabled=locked;
+  for(const box of document.querySelectorAll('main > :not(#summary),#problemSuggestions,#measureSuggestions')){
+    box.inert=locked && !(box.id==='caseCard' && window.PCOC_UPLOAD_COMPLETE && !isUploading);
+  }
+  review.disabled=locked;
+}
+review.addEventListener('change',updateUploadButton);
+function makeGraphFields(draft) {
+  const fields={};
+  const expected=Object.keys(draft);
+  const mapping=cfg.fieldMap||{};
+  const unmapped=expected.filter(key=>!mapping[key]);
+  if (unmapped.length) throw new Error('尚未對應 示範清單 欄位：'+unmapped.join(', '));
+  const numbers=new Set(cfg.numberFields||[]);
+  const dateTimes=new Set(cfg.dateTimeFields||[]);
+  const used=new Set();
+  for (const [key,value] of Object.entries(draft)) {
+    const target=mapping[key];
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(target)) throw new Error('欄位 Internal Name 不合法：'+key);
+    if (used.has(target))throw new Error('示範清單 欄位重複映射：'+target);
+    used.add(target);
+    // Absence is not 0. Omit scores that were not assessed.
+    if (value===null || value===undefined || value==='') continue;
+    if (numbers.has(key)) {
+      const n=Number(value);
+      if (!Number.isFinite(n))throw new Error('欄位必須為數字：'+key);
+      fields[target]=n;
+    } else if (dateTimes.has(key)) {
+      if (!window.PCOC_TIME.isTaipeiISO(value)) {
+        throw new Error('日期時間欄位需為台灣時間 ISO 8601（含 +08:00）：'+key);
+      }
+      // 保留 +08:00，讓 Graph 明確取得台灣時間；示範清單 可自行正規化底層儲存。
+      fields[target]=value;
+    } else {
+      fields[target]=String(value);
+    }
+  }
+  // Title 是同一病歷號 case_id，不是 assessment_id 或登入者。
+  if (cfg.includeTitle === true) fields[cfg.titleInternalName||'Title']=draft.case_id;
+  return fields;
+}
+async function graphToken(){return 'offline'}
+async function submitTo示範清單() {
+  if (isUploading || window.PCOC_UPLOAD_COMPLETE || window.PCOC_UPLOAD_UNCERTAIN)return;
+  if (configurationIssues().length) {setUploadMessage('尚未設定完成：'+configurationIssues().join('；'),'error');return;}
+  if (!currentAccount || !window.PCOC_PENDING || !review.checked)return;
+  const draft=window.PCOC_PENDING;
+  // Identity is bound to the currently signed-in M365 account, not a manually edited input.
+  if (!currentAccount.username || draft.record_id !== currentAccount.username.trim().toLowerCase()) {
+    setUploadMessage('評估者帳號與目前登入者不一致；請重新完成評估。','error');return;
+  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(draft.assessment_id||'')) {
+    setUploadMessage('缺少有效的 assessment_id，請重新完成評估。','error');return;
+  }
+  if (!draft.case_id) {setUploadMessage('缺少病歷號。','error');return;}
+  if (!draft.encounter_id || !window.PCOC_TIME.isTaipeiISO(draft.encounter_id)) {
+    setUploadMessage('住院時間格式錯誤，請重新完成評估。','error');return;
+  }
+  if (Date.parse(draft.encounter_id) > Date.now()+5*60*1000) {setUploadMessage('住院時間不可晚於目前時間。','error');return;}
+  // Persisted data is intentionally prohibited in this prototype.
+  isUploading=true; protectForm();updateUploadButton();setUploadMessage('正在核對住院資料…');
+  let requestStarted=false;
+  try {
+    const token=await graphToken();
+    if (!token) return;
+    await visits.verify(draft,token);
+    if(window.PCOC_PENDING!==draft || !review.checked || !currentAccount)throw new LookupError('評估內容已改變，請重新確認。');
+    setUploadMessage('正在新增本次評估…');
+    // saved_at: 台灣時間 +08:00；示範清單 Created 為伺服器端可信時間。
+    draft._submissionTimestamp = window.PCOC_TIME.now();
+    draft.saved_at = draft._submissionTimestamp;
+    const fields=makeGraphFields(Object.fromEntries(Object.entries(draft).filter(([k])=>!k.startsWith('_'))));
+    // Only predefined Microsoft Graph origin; no tokens or data sent to arbitrary URL.
+    const endpoint='local';
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),25000);
+    let resp;
+    try {
+      requestStarted=true;
+      resp=await demo.post(endpoint,{
+        method:'POST',redirect:'error',
+        headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+        body:JSON.stringify({fields}),
+        signal:controller.signal,
+        cache:'no-store',
+        credentials:'omit'
+      });
+    } finally {clearTimeout(timeout);}
+    const result=await resp.json().catch(()=>({}));
+    if (!resp.ok) {
+      const code=result?.error?.code || 'graph_error';
+      const serverMessage=String(result?.error?.message||'');
+      const possibleDuplicate=[400,409].includes(resp.status) && /duplicate|unique|already exists|重複|唯一/i.test(serverMessage);
+      if (possibleDuplicate) {
+        window.PCOC_UPLOAD_UNCERTAIN=true;
+        setUploadMessage(`可能已有相同 assessment_id 的紀錄（HTTP ${resp.status}，${code}）。請先在 示範清單 查核「${draft.assessment_id}」，勿重送。`,'error');
+        return;
+      }
+      const itHint=resp.status===403?'缺少 Delegated 寫入權限／指定站台授權／使用者 List 權限':
+        resp.status===401?'Token 無效或已過期':resp.status===400?'欄位 Internal Name 或資料型態可能不符':
+        resp.status===404?'Site ID 或 List ID 不正確':'請資訊室查核 Graph API 回應';
+      // Gateway error can occur after an item has already been created; don't blindly retry.
+      if (resp.status>=500 || resp.status===429) {
+        window.PCOC_UPLOAD_UNCERTAIN=true;
+        setUploadMessage(`儲存結果不確定（HTTP ${resp.status}，${code}）。請先依 assessment_id「${draft.assessment_id}」查核是否已新增，避免重複寫入。`,'error');
+      } else {
+        setUploadMessage(`未成功新增（HTTP ${resp.status}，${code}）。${itHint}；請修正設定後再測試。`,'error');
+      }
+      return;
+    }
+    if (!result?.id) {
+      window.PCOC_UPLOAD_UNCERTAIN=true;
+      setUploadMessage(`Graph 已回應成功，但缺少 List item ID。請依 assessment_id「${draft.assessment_id}」確認，勿直接重送。`,'error');
+      return;
+    }
+    window.PCOC_UPLOAD_COMPLETE=true;
+    review.checked=false;
+    document.getElementById('finish').disabled=true;
+    document.querySelectorAll('#editor input,#editor select').forEach(el=>{if(el.id!=='nursingRecordPreview')el.disabled=true;});
+    setUploadMessage(`模擬新增成功，僅保留於本頁。\nList Item ID：${result.id}\nAssessment ID：${draft.assessment_id}\n登入評估者（record_id）：${draft.record_id}\n5CI ${draft.bed_no} 床\n此頁尚未與 HIS 連線，護理紀錄仍須人工確認後複製。`,'success');
+    statusBadge.textContent='✓ 已模擬儲存';
+    document.getElementById('return').textContent='完成，返回看板';
+  } catch(err) {
+    if(requestStarted){
+      window.PCOC_UPLOAD_UNCERTAIN=true;
+      setUploadMessage(`送出後發生網路／逾時錯誤，無法確認是否已寫入。請先用 assessment_id「${draft.assessment_id}」在 示範清單 查核，勿直接重送。`,'error');
+    } else {
+      review.checked=false;
+      setUploadMessage(err instanceof LookupError?'尚未送出。'+err.message:'尚未送出，請核對登入、網路與欄位設定。','error');
+    }
+  } finally {isUploading=false;protectForm();updateUploadButton();}
+}
+
+uploadBtn.addEventListener('click',submitTo示範清單);
+// If case, score context, or unit changes after preview, block sending stale snapshot.
+document.addEventListener('change',e=>{
+  if (!window.PCOC_PENDING || window.PCOC_UPLOAD_COMPLETE)return;
+  const el=e.target;
+  if (el===review || el.id==='nursingRecordPreview' || el.closest?.('#problemSuggestions,#measureSuggestions'))return;
+  if (el.closest?.('#editor')){
+    window.PCOC_invalidateDraft();
+    document.getElementById('summary').style.display='none';
+  }
+});
+document.addEventListener('input',e=>{
+  if(window.PCOC_PENDING && !window.PCOC_UPLOAD_COMPLETE && e.target.matches('#date,#encounterDateTime,#dx,#sasNaReason')){
+    window.PCOC_invalidateDraft();document.getElementById('summary').style.display='none';
+  }
+});
+document.addEventListener('click',e=>{
+  if (!window.PCOC_PENDING || window.PCOC_UPLOAD_COMPLETE)return;
+  if (e.target.closest?.('.chip[data-status],#sasBtn,#objectiveBtn,#familyOn,#familyOff,#eligibilityStatic input')) {
+    window.PCOC_invalidateDraft();
+    document.getElementById('summary').style.display='none';
+  }
+});
+// No demo/localStorage records will be submitted automatically.
+
+function switchAccount(name){
+  currentAccount=window.PCOC_AUTH_ACCOUNT={username:name,localAccountId:name};
+  accountText.textContent=name;
+  authGate.hidden=true;app.hidden=false;visits.home();
+}
+el('logoutBtn').onclick=()=>{
+ if(!window.PCOC_UPLOAD_UNCERTAIN&&confirm('切換示範護理師，未儲存的內容會清除。'))switchAccount(currentAccount.username==='護理師 A'?'護理師 B':'護理師 A');
+};
+el('sample').onclick=()=>{if(demo.seed()){visits.home().then(()=>el('metrics').querySelector('button')?.click())}};
+switchAccount('護理師 A');
+})();</script>
+</body></html>

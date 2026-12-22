@@ -1,0 +1,11 @@
+﻿Internal Name,欄位型態,欄位規格
+Title,單行文字,病歷號，允許重複。此欄在結案後保留。
+active_key,單行文字,強制唯一。收案中為病歷號，結案後改為 CLOSED-加收案 UUID。
+bed_key,單行文字,強制唯一。收案中為 1、2、3、5 等無前導零床號，結案後解除占用。
+visit_key,單行文字,強制唯一。收案 UUID，轉床及結案皆保留。
+state_code,單行文字,建立索引，存 ACTIVE 或 CLOSED。
+started_at,日期與時間,PCOC 收案起始時間。
+encounter_id,日期與時間,住院起始時間，精準至分鐘。
+eligibility_criteria,多行純文字,收案條件。
+closed_at,日期與時間,選填。
+close_reason,單行文字,選填。出院、死亡、轉出病房或其他。

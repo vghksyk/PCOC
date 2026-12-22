@@ -49,5 +49,11 @@
     const x = partsOf(d);
     return `${x.year}/${x.month}/${x.day} ${x.hour}:${x.minute}:${x.second}（台灣時間）`;
   }
-  global.PCOC_TIME = Object.freeze({zone, offset, fromInput, now, today, isTaipeiISO, display});
+  function toInput(iso) {
+    if(typeof iso!=='string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00(?:\.0+)?(?:Z|[+-]\d{2}:\d{2})$/.test(iso)
+        || !validInput(iso.slice(0,16)) || !Number.isFinite(Date.parse(iso))) throw new Error('無效入院時間');
+    const x=partsOf(new Date(iso));
+    return [x.year,x.month,x.day].join('-')+'T'+x.hour+':'+x.minute;
+  }
+  global.PCOC_TIME = Object.freeze({toInput,zone, offset, fromInput, now, today, isTaipeiISO, display});
 })(window);

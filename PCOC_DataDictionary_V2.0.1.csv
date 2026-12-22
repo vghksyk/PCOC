@@ -1,0 +1,47 @@
+﻿Internal Name,Display Name 建議,SharePoint 欄位類型,規則與備註,新版本處理狀態
+Title,標題,Text,等於 case_id；允許重複,既有欄位
+assessment_id,評估唯一識別碼,Text（單行文字）,UUID v4，必須唯一,請核對唯一值已啟用
+record_id,評估護理師,Text（單行文字）,實際登入的評估護理師 UPN；可重複,沿用／需核對
+saved_at,儲存時間,DateTime,首次送出時間（台灣時間 ISO 8601 +08:00），伺服器 Created 為權威,沿用／需核對
+app_version,程式版本,Text（單行文字）,,沿用／需核對
+data_schema_version,資料結構版本,Number,7,沿用／需核對
+date,評估日期,DateTime,評估日期；沿用既有型態,沿用／需核對
+case_id,病歷號,Text（單行文字）,文字保留前導零；可重複,沿用／需核對
+patient_link_mode,patient_link_mode,Text（多行欄請依 SharePoint 既有設定）,,沿用／需核對
+assessor_ref,評估者身分識別碼,Text（單行文字）,MSAL 識別資料，非手動員工編號,沿用／需核對
+encounter_id,住院時間,DateTime,目前現有欄位為 SharePoint DateTime（含時間）；住院起始時間，傳輸時保留 +08:00 明確時區；未來待欄位拆分,沿用／需核對
+diagnosis,診斷,Text（多行文字）,,沿用／需核對
+unit,病房單位,Text（多行欄請依 SharePoint 既有設定）,,沿用／需核對
+shift,班別,Text（多行欄請依 SharePoint 既有設定）,,沿用／需核對
+assessment_type,評估類型,Text（多行欄請依 SharePoint 既有設定）,,沿用／需核對
+consciousness,評估方式,Text,SAS 或 客觀評估,1.9.5 起沿用內部名稱並改用量表名稱
+phase,期別,Number,,沿用／需核對
+highest_item_score,最高原始分數,Text（依現有 SharePoint 欄位型態）,,沿用／需核對
+trigger_items,觸發項目,Text（依現有 SharePoint 欄位型態）,,沿用／需核對
+care_priority,照護優先順序,Text（依現有 SharePoint 欄位型態）,,沿用／需核對
+nursing_problems,護理問題,Text（依現有 SharePoint 欄位型態）,,沿用／需核對
+nursing_measures_confirmed,已確認護理措施,Text（依現有 SharePoint 欄位型態）,,沿用／需核對
+include_family,是否納入家屬評估,Number,,沿用／需核對
+eligibility,收案資格,Number,,沿用／需核對
+eligibility_criteria,收案條件,多行純文字,選項以｜分隔或明確填入以上皆不符合,同次住院沿用首筆
+sas_na_reason,SAS 不適用原因,Text（依現有 SharePoint 欄位型態）,,沿用／需核對
+sleep,sleep,Number,,沿用／需核對
+appetite,appetite,Number,,沿用／需核對
+nausea,nausea,Number,,沿用／需核對
+gi_sas,gi_sas,Number,,沿用／需核對
+dyspnea,dyspnea,Number,,沿用／需核對
+fatigue,fatigue,Number,,沿用／需核對
+pain_sas,pain_sas,Number,,沿用／需核對
+pain,pain,Number,,沿用／需核對
+gi,gi,Number,,沿用／需核對
+edema,edema,Number,,沿用／需核對
+oral,oral,Number,,沿用／需核對
+body,body,Number,,沿用／需核對
+turn,turn,Number,,沿用／需核對
+accept,accept,Number,,沿用／需核對
+prep,prep,Number,,沿用／需核對
+grief,grief,Number,,沿用／需核對
+admitted_at,住院時間（預留未建立）,DateTime,目前尚未建立、禁止 Graph 傳送。日後需要獨立正式 encounter_id 時新增。,尚未建立
+visit_key,收案識別碼,單行文字,可重複；建立索引,新增
+bed_no,評估床號,單行文字,評估時床號,新增
+shift_key,評估班次,單行文字,YYYY-MM-DD-班次代碼（0大夜／1白班／2小夜）,新增

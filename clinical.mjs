@@ -1,0 +1,95 @@
+/** PCOC V2.0.1: no network or patient information */
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {randomUUID,createHash} from 'node:crypto';
+const src=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const config=src('public/config.js');
+const helper=src('public/date-time.js');
+const graph=src('src/graph-integration.js');
+const html=src('index.html');
+const context={window:{},Date,Intl};
+vm.runInNewContext(config,context);
+vm.runInNewContext(helper,context);
+const cfg=context.window.PCOC_CONFIG;
+const time=context.window.PCOC_TIME;
+assert.ok(!('testOnly' in cfg));
+for(const key of ['fieldMappingVerified','recordIdNonUniqueVerified','assessmentIdUniqueVerified','encounterIdDateTimeVerified']) assert.equal(cfg[key],true);
+assert.equal(cfg.includeTitle,true);
+assert.equal(cfg.fieldMap.assessment_id,'assessment_id');
+assert.equal(cfg.fieldMap.encounter_id,'encounter_id');
+assert.deepEqual([...cfg.dateTimeFields],['encounter_id','saved_at']);
+assert.equal(time.zone,'Asia/Taipei');
+assert.equal(time.fromInput('2026-11-24T14:35'),'2026-11-24T14:35:00+08:00');
+assert.equal(time.fromInput('2026-01-01T00:00'),'2026-01-01T00:00:00+08:00');
+assert.equal(time.fromInput('2028-02-29T23:59'),'2028-02-29T23:59:00+08:00');
+for(const s of ['', '2026-02-30T14:20','2026-13-01T12:30','2026-01-01T24:00','2026-11-24T14:35:11','2026/11/24 14:35']) {
+  assert.throws(()=>time.fromInput(s));
+}
+assert.equal(time.isTaipeiISO('2026-11-24T14:35:00+08:00'),true);
+assert.equal(time.isTaipeiISO('2026-11-24T14:35:00.123+08:00'),true);
+for(const s of ['2026-11-24T06:35:00Z','2026-11-24T14:35:00','2026-02-30T14:35:00+08:00','2026-11-24T14:35:00+09:00'])assert.equal(time.isTaipeiISO(s),false);
+assert.equal(time.display('2026-11-24T06:35:00Z'),'2026/11/24 14:35:00（台灣時間）');
+assert.match(time.now(),/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}\+08:00$/);
+assert.ok(time.isTaipeiISO(time.now()));
+assert.equal(time.today(),time.now().slice(0,10));
+const start=graph.indexOf('function makeGraphFields(draft) {');
+const end=graph.indexOf('\nasync function graphToken()',start);
+assert.ok(start>0&&end>start);
+const makeGraphFields=vm.runInNewContext(`${graph.slice(start,end)}\nmakeGraphFields`,{cfg,window:context.window,Date});
+const mk=(id,nurse,phase)=>({assessment_id:id,record_id:nurse,case_id:'000917',assessor_ref:nurse,
+encounter_id:time.fromInput('2026-11-24T14:35'),saved_at:'2026-11-26T11:00:00.000+08:00',
+data_schema_version:7,app_version:'2.0.1',phase,pain:0,oral:null,trigger_items:'pain'});
+const A=makeGraphFields(mk(randomUUID(),'nurse-a@example.test',1));
+const B=makeGraphFields(mk(randomUUID(),'nurse-b@example.test',2));
+const C=makeGraphFields(mk(randomUUID(),'nurse-a@example.test',3));
+for(const v of [A,B,C]) {
+  assert.equal(v.Title,'000917');assert.equal(v.case_id,'000917');
+  assert.equal(v.encounter_id,'2026-11-24T14:35:00+08:00');
+  assert.equal(v.saved_at,'2026-11-26T11:00:00.000+08:00');
+  assert.equal(v.pain,0);assert.ok(!('oral' in v));assert.equal(v.data_schema_version,7);
+}
+assert.notEqual(A.assessment_id,B.assessment_id);
+assert.notEqual(A.assessment_id,C.assessment_id);
+assert.equal(A.record_id,C.record_id);
+assert.notEqual(A.record_id,B.record_id);
+assert.throws(()=>makeGraphFields({...mk(randomUUID(),'nurse-a@example.test',1),encounter_id:'2026/11/24 14:35'}),/台灣時間/);
+assert.throws(()=>makeGraphFields({...mk(randomUUID(),'nurse-a@example.test',1),saved_at:'2026-11-26T03:00:00.000Z'}),/台灣時間/);
+assert.match(html,/id="encounterDateTime" type="datetime-local" step="60"/);
+assert.match(html,/window\.PCOC_TIME\.fromInput\(document\.getElementById\('encounterDateTime'\)\.value\)/);
+assert.match(html,/app_version:'2\.0\.1',data_schema_version:7/);
+assert.match(html,/window\.PCOC_TIME\.today\(\)/);
+assert.match(html,/function phaseFromScore\(/);
+assert.match(graph,/method:'POST'/);
+assert.doesNotMatch(graph,/method:'PATCH'/);
+assert.match(graph,/draft\.record_id !== currentAccount\.username\.trim\(\)\.toLowerCase\(\)/);
+assert.match(graph,/encounterIdDateTimeVerified/);
+assert.match(graph,/dateTimes\.has\(key\)/);
+assert.ok(!('admitted_at' in cfg.fieldMap));
+const section=(s,name,next)=>{const start=s.indexOf(name);assert.ok(start>=0);const end=s.indexOf(next,start);assert.ok(end>start);return s.slice(start,end)};
+const clinical=section(html,'function phaseFromScore(', '\nfunction ');
+const digest=createHash('sha256').update(clinical).digest('hex');
+assert.equal(digest,'142c6c1219d0d2d534b56f4729f5c456c7078f8e65fa1370f047f0e946f4b65f','Phase transformation changed!');
+// Death-shift guidance is separate from PCOC Phase; no changes to scale.
+const g1=html.indexOf('const DEATH_SHIFT_GUIDE=');
+const g2=html.indexOf('\nfunction htmlEscape(',g1);
+assert.ok(g1>0&&g2>g1);
+const deathCode=html.slice(g1,g2);
+const fn=vm.runInNewContext(`${deathCode}\nappendDeathShiftGuidance`,{});
+const problems=new Map(),measures=new Map();
+fn(problems,measures,'每日');
+assert.equal(problems.size,0);assert.equal(measures.size,0);
+fn(problems,measures,'惡化班');
+assert.equal(problems.size,0);assert.equal(measures.size,0);
+fn(problems,measures,'死亡班');
+assert.ok(problems.has('善終照護需求'));
+assert.ok(problems.has('家屬哀傷調適支持需求'));
+assert.ok([...measures.keys()].some(t=>t.includes('哀傷需求')));
+assert.ok([...measures.keys()].some(t=>t.includes('陪伴與道別空間')));
+assert.ok([...measures.keys()].some(t=>t.includes('死亡後')));
+assert.ok([...measures.values()].every(o=>o.priority));
+const size=measures.size;fn(problems,measures,'死亡班');assert.equal(measures.size,size,'death measures should not duplicate');
+assert.match(html,/死亡班不是 Phase 3/);
+assert.match(html,/if\(window\.PCOC_UPLOAD_COMPLETE\|\|window\.PCOC_UPLOAD_UNCERTAIN\)/);
+assert.match(html,/appendDeathShiftGuidance\(problemMap,measureMap,status\)/);
+console.log('PASS: Taiwan time +08:00 inputs/timestamps/display/date, Graph field mapping, unique assessment ID, Title=case_id, null/zero, append-only, Phase unchanged, death-shift care suggestions included.');
